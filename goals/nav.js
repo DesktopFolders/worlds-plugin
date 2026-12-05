@@ -43,8 +43,12 @@ window.fetch = function (input, init) {
   }
   return realFetch(input, init);
 };
-// panels.js registers its tools with localsite's registerPageTool. Here they go to the browser's agent (WebMCP), where there is one
-if (!window.registerPageTool) window.registerPageTool = (t) => { try { navigator.modelContext?.registerTool?.(t); } catch { /* not offered */ } };
+// panels.js registers its tools with localsite's registerPageTool. Here they go to the page around the episode, where it's the
+// site's (same origin), so its talk circle can use them, and are taken off its list when the episode goes. Otherwise, as in
+// Buzz, they go to the browser's agent (WebMCP), where there is one
+const outer = (() => { try { return window.parent !== window && typeof window.parent.registerPageTool === "function" ? window.parent : null; } catch { return null; } })(), lent = new Set();
+if (!window.registerPageTool) window.registerPageTool = outer ? (t) => { lent.add(t.name); outer.registerPageTool(t); } : (t) => { try { navigator.modelContext?.registerTool?.(t); } catch { /* not offered */ } };
+if (outer) addEventListener("pagehide", () => { try { outer.pageTools = outer.pageTools.filter((t) => !lent.has(t.name)); } catch { /* gone */ } });
 
 // ---- A scene's keys, and its state from body's classes (l loading, m menu, g playing, on started, cine cinematic)
 const body = document.body, has = (c) => body.classList.contains(c);

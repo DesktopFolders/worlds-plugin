@@ -1,21 +1,22 @@
 /* What the three scenes (canopy, meridian, mars) get that cave and kelp have: the fly-through and its controls (world/flythru.js),
    the mouse as there (drag to look, a click for mouse look, the wheel or two fingers to zoom in it), the floorplan with the
    hotspots on it, and things to add (world/assets.js, scene-assets.js), drawn in the scene's own pass, with trees and
-   whatever else is asked for as flat shapes that move (world/added.js, world/trees.csv).
+   whatever else is asked for as solids that move (world/added.js, world/trees.csv), looked over and refined on the developer's
+   computer from pictures of them taken here (portrait).
 
    The scene hands over its insides through window.SceneHook, from the patches in goals/<story>/patches.js:
      sdp(x, y, z)  its rock's or buildings' density: above 0 is solid, about a meter either way
      step(dt)      called each frame instead of its own walking or flying: true while the fly-through has the camera
      draw(pass)    called at the end of its main render pass
      ready(h)      once it runs: h is { F, X, Y, Z, YAW, PITCH, V, poses, look, canvas, U, device, format, depth, samples(),
-                   zoom(k), menu(), cine(), bounds: { r, y0, y1 }, walk?, sound? } (goals/patch.js). sound is { muted(), mute() }:
+                   zoom(k), tan0 (its field of view's half, as a tangent, at zoom 1), menu(), cine(), bounds: { r, y0, y1 }, walk?, sound? } (goals/patch.js). sound is { muted(), mute() }:
                    whether all its sound is off, and its M key, which turns it on or off
    Nothing is allocated per frame. */
 import { flyThru } from "@goals/world/flythru.js";
 import { parseCsv, hotspotsFrom } from "@goals/world/csv.js";
 import { worldPanels } from "@goals/world/panels.js";
 import { worldAssets, worldTools } from "@goals/world/assets.js";
-import { addedShapes, shapeLayer, shapeTool } from "@goals/world/added.js";
+import { addedShapes, shapeLayer, shapeTool, portraitOf } from "@goals/world/added.js";
 import { meshOf, DRAWINGS } from "./scene-assets.js";
 
 const { sin, cos, abs, min, max, hypot, random, atan2, sqrt, floor, ceil } = Math;
@@ -23,7 +24,7 @@ const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 const STEP = 1.5; // the field's cells, in meters
 
 export function sceneWorld({ here, ep, layer, base, files, say, press, ready }) {
-  let h = null, flight = null, B = null, assetsNow = null, flat = null;
+  let h = null, flight = null, B = null, assetsNow = null, flat = null, posing = null, grab = null;
   const hook = window.SceneHook = { sdp: null, step: () => false, draw: () => {}, ready: (insides) => { h = insides; B = h.bounds; begin().catch((e) => console.error("Goals scene", e)); } };
 
   // ---- Its sound's level, for the fly-through's sound button: everything the scene plays goes to its AudioContext's
@@ -109,7 +110,7 @@ export function sceneWorld({ here, ep, layer, base, files, say, press, ready }) 
         get level() { return loud.level; }, set level(l) { loud.level = l; for (const o of loud.outs) o.gain.setTargetAtTime(l, o.context.currentTime, .05); },
       },
     });
-    hook.step = (dt) => { flight.step(dt); h.zoom(flight.zoom); return flight.on; };
+    hook.step = (dt) => { if (posing) { h.zoom(posing.zoom); return true; } flight.step(dt); h.zoom(flight.zoom); return flight.on; };
 
     // The hotspots: goals/<story>/hotspots.csv, where a row with a view is one of the scene's viewpoints (its keys 1–0)
     const url = `${base}/goals/${here}/`, csv = parseCsv(files[`/goals/${here}/hotspots.csv`] || "").filter((r) => r.name);
@@ -130,9 +131,28 @@ export function sceneWorld({ here, ep, layer, base, files, say, press, ready }) 
 
     const panels = worldPanels({ fullscreen: layer, world: here, title: ep.title, flight, camera: () => [cam.x, cam.y, cam.z, cam.yaw], hotspots, plan: url + "floorplan.svg", assets, episodes: here });
     worldTools({ world: here, what: ep.title, tool: panels.tool, flight, hotspots, assets, panels });
-    shapeTool({ world: here, what: ep.title, tool: panels.tool, assets, added, panels });
+    shapeTool({ world: here, what: ep.title, tool: panels.tool, assets, added, panels, render: added && portrait, say });
     mouse();
     ready({ flight, panels, hotspots, field, floorplan, pose, camera: () => [cam.x, cam.y, cam.z, cam.yaw, cam.pitch] });
+  }
+
+  // ---- A picture of something added, for its review (world/added.js portraitOf): the camera is posed for each view, and the
+  // canvas read a few frames later, in the frame, once the scene has drawn it (grab, from hook.draw): between frames a WebGPU
+  // canvas reads as empty. Then the camera is put back, and the flight goes on
+  const frames = (n) => new Promise((done) => { const late = setTimeout(done, 2000), f = () => { if (--n > 0) requestAnimationFrame(f); else { clearTimeout(late); done(); } }; requestAnimationFrame(f); });
+  const drawn = (take) => new Promise((done) => { const late = setTimeout(() => { grab = null; done(); }, 2000); grab = () => { clearTimeout(late); take(); done(); }; });
+  async function sheet(views, { cols = 4, w = 480, h: th = 270, zoom = 1, size = 0 } = {}) { // zoomed so all of it fits, size meters across
+    const out = document.createElement("canvas"), x = out.getContext("2d"), c = h.canvas; out.width = cols * w; out.height = ceil(views.length / cols) * th;
+    for (const [i, [p, at]] of views.entries()) {
+      posing = { zoom: size ? clamp(hypot(p[0] - at[0], p[1] - at[1], p[2] - at[2]) * (h.tan0 || .6) / (size * .62), .5, zoom) : zoom };
+      look(p, at); await frames(3); await drawn(() => { const s = min(c.width / w, c.height / th); x.drawImage(c, (c.width - w * s) / 2, (c.height - th * s) / 2, w * s, th * s, (i % cols) * w, floor(i / cols) * th, w, th); }); }
+    return out;
+  }
+  async function portrait(a) {
+    const was = flight.on, keep = [cam.x, cam.y, cam.z, cam.yaw, cam.pitch];
+    flight.stop(); if (h.cine()) press("KeyC");
+    try { posing = { zoom: 1 }; return await portraitOf(a, { flat, field, sheet }); }
+    finally { posing = null; [cam.x, cam.y, cam.z, cam.yaw, cam.pitch] = keep; still(); if (was) flight.start(); }
   }
 
   // A viewpoint as a hotspot: flown to, looking where it looks, and pinned where it is
@@ -205,6 +225,7 @@ struct O { @builtin(position) p: vec4f, @location(0) n: vec3f, @location(1) k: v
   return vec4f(mix(c, u.fog.rgb, f), 1.);
 }`;
   hook.draw = (pass) => {
+    if (grab) { const g = grab; grab = null; queueMicrotask(g); } // once the scene's frame is sent
     if (!h || !(count || flat?.count)) return;
     for (let i = 0; i < 16; i++) U[i] = h.U[i];
     U[16] = h.U[32]; U[17] = h.U[33]; U[18] = h.U[34]; U[19] = h.U[35];

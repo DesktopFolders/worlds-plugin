@@ -103,9 +103,15 @@ pointer lock. A scene that changes those ids, classes or keys needs nav.js chang
   tools too (`<story>_viewpoint`, `_cinematic`, `_music`, `_sound`, and `_fly_to`, `_flight`, `_add_asset`...).
 - Tools in every episode: `goals_travel` and `goals_tour`, listed under Interaction and given to the browser's agent through
   WebMCP where there is one.
-- Things added by describing them (`<story>_add`, `world/added.js`, whose format is `world/ADDED.md`): flat shapes moved by
+- Things added by describing them (`<story>_add`, `world/added.js`, whose format is `world/ADDED.md`): solids moved by
   the GPU. kelp's defaults are `aquatic/added.csv`, and the three scenes' are the trees in `world/trees.csv` (in `FILES`).
-  `scene.js` draws them in the scene's pass with its light (`shapeLayer`).
+  `scene.js` draws them in the scene's pass with its light (`shapeLayer`). On the developer's computer they're looked over
+  and refined (`<story>_refine`, a card shows it) from pictures `scene.js` takes (`portrait`): it poses the camera for each
+  view (`hook.step` holds it there), zoomed with the scene's `tan0` so all of it fits, and reads the canvas in a microtask
+  from `hook.draw`, since a WebGPU canvas reads as empty between frames.
+- Where the page around an episode is the site's (same origin), nav.js puts the episode's tools on that page's list
+  (`registerPageTool`), so its talk circle can use them, and takes them off when the episode goes (`pagehide`). In Buzz they
+  go to WebMCP only.
 - The plugin remembers the last episode (`localStorage` `goals-plugin.world`).
 
 The site's modules fetch their files and set links from `import.meta.url`. The build replaces that with a URL under `BASE`
