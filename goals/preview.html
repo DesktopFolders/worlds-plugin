@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Goals plugin preview</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html, body { margin: 0; height: 100%; background: #000; } #root { height: 100%; }</style>
+</head>
+<body>
+<div id="root"></div>
+<!-- Runs ../goals-plugin/plugin.js outside Buzz, to check it: npm run preview:goals, then open http://localhost:8765/goals/preview.html.
+     The host here offers only what the plugin uses: a page, and React's useState, useEffect and createElement for one iframe. -->
+<script type="module">
+const root = document.getElementById("root");
+let component = null, states = [], effects = [], queued = false, hook = 0, frame = null, frameKey = null;
+const schedule = () => { if (!queued) { queued = true; queueMicrotask(render); } };
+const same = (a, b) => a && b && a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
+const React = {
+  useState(init) {
+    const k = hook++;
+    if (!(k in states)) states[k] = typeof init === "function" ? init() : init;
+    return [states[k], (v) => { v = typeof v === "function" ? v(states[k]) : v; if (!Object.is(v, states[k])) { states[k] = v; schedule(); } }];
+  },
+  useEffect(fn, deps) { const k = hook++, e = effects[k]; if (!e || !same(e.deps, deps)) effects[k] = { deps, fn, cleanup: e?.cleanup, due: true }; },
+  createElement: (type, props) => ({ type, props }),
+};
+function render() {
+  queued = false; hook = 0;
+  const el = component();
+  if (!el) { frame?.remove(); frame = null; }
+  else {
+    const { key, srcDoc, style, ...rest } = el.props;
+    if (!frame || key !== frameKey) { frame?.remove(); frame = document.createElement(el.type); frameKey = key; root.append(frame); }
+    Object.assign(frame.style, style);
+    for (const [k, v] of Object.entries(rest)) frame.setAttribute(k, v);
+    if (frame.srcdoc !== srcDoc) frame.srcdoc = srcDoc;
+  }
+  for (const e of effects) if (e?.due) { e.due = false; e.cleanup?.(); e.cleanup = e.fn(); }
+}
+const plugin = await import("../goals-plugin/plugin.js");
+plugin.apply({ react: React, pages: { register(page) { component = page.component; document.title = page.title + " preview"; render(); } } });
+</script>
+</body>
+</html>

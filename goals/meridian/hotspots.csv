@@ -1,0 +1,13 @@
+# Where the fly-through goes in Neon Meridian, and what's on its floorplan (goals/scene.js). view is one of the scene's
+# viewpoints (its keys 1–0), flown to and pinned where it is. Other rows are as world/README.md explains.
+name,short,view,says
+Skyline,Skyline,1,"the city's skyline, from its edge"
+Night market,Market,2,"the night market under its lanterns"
+Down the avenue,Avenue,3,"down the avenue between the towers"
+Over the rooftops,Rooftops,4,"over the rooftops and the elevated road"
+Garden tower,Garden,5,"a tower of gardens, beside the neon ring"
+The spire,Spire,6,"the spire at the city's heart"
+Plaza in the rain,Plaza,7,"the plaza in the rain"
+Street kiosk,Kiosk,8,"a kiosk on the street, lit by its screens"
+Rainy street,Street,9,"a street in the rain"
+Billboards,Signs,10,"the billboards over the city"

@@ -1,0 +1,6 @@
+{
+  "id": "northstar.worlds",
+  "name": "Worlds",
+  "apiVersion": 1,
+  "description": "Mars, Neon Meridian, Abyssal Garden, Emerald Canopy and Saturn: five WebGPU worlds you can fly between."
+}

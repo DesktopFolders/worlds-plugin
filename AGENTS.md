@@ -1,0 +1,146 @@
+# AGENTS.md
+
+## Git Commits
+
+Never add attribution for Claude or any other AI agent to commits or pull requests: no co-authored-by lines and no "Generated with" text.
+
+## What's here
+
+WebGPU scenes as single .html files (`City.html`, `jungle.html`, `Mars.html`), and build scripts that package them as Buzz
+plugins. A Buzz plugin is a folder with `manifest.json` and `plugin.js`. Buzz's content-security policy blocks inline and CDN
+scripts in a plugin's iframe but allows `blob:` scripts, so each build splits a page's inline `<script>`s off and loads them from
+blob URLs, and bundles three.js (for each page's "Wooden Arrow Ring" iframe) with esbuild.
+
+`npm i` first. Neither build changes the source .html files: everything is done to the copy in the output.
+
+Buzz checks a plugin folder before it will load it: the manifest's `name` has to be 1–80 bytes and its `description` 1–280
+bytes (no control characters), `apiVersion` 1, and `plugin.js` at most 8 MiB. A folder that breaks one of these isn't counted
+as a plugin, and Buzz says only "No built plugins found". build-goals.mjs stops when its manifest or plugin.js breaks them.
+In `apply(ctx)`, reading a property of `ctx` that isn't in `export const inject` throws ("cannot get property ... without
+inject"), so the Goals plugin reads `ctx.story`, which only the site's stand-in has, inside a `try`.
+
+| Build | Command | Output |
+|---|---|---|
+| `build-worlds.mjs` | `npm run build:worlds` | `worlds-plugin/`, the "Worlds" plugin |
+| `build-goals.mjs` | `npm run build:goals` | `goals-plugin/`, the "Goals" plugin, `unminified/` (readable copies of the three scenes), and a copy of its plugin.js on the site (below) |
+
+## build-worlds.mjs
+
+Prepares the `worlds-plugin/` subfolder: the scenes as one plugin, with each page's "Other worlds" links (`a[data-w]`)
+switching scenes inside the plugin. It lists Garden.html and Saturn.html, which have moved to `../worlds-removed/`, so it
+needs those files, or its `FILES` list changed, before it runs again.
+
+## build-goals.mjs
+
+Prepares the `goals-plugin/` subfolder, a Buzz plugin ("Goals", `northstar.goals`) with five episodes, each a 3D world for one
+of the 22 goals of Project Goals. An episode's id is its goal's story (the Story column of `world.csv`), everywhere: in the
+plugin, in the world page's `#story=`, and in the Episodes tab. The order and titles are in
+`../cloudroot/project/goals/world/episodes.js`.
+
+| # | story | Source | Goal |
+|---|---|---|---|
+| 1 | cave | `../cloudroot/project/goals/world/groundwater/` (Cave on the Edge) | 0. Groundwater |
+| 2 | kelp | `../cloudroot/project/goals/world/aquatic/` (Kelp Forest: Abyssal Garden, MIT) | 14. Aquatic Life |
+| 3 | canopy | `jungle.html` (Emerald Canopy) | 12. Restoring Treecover |
+| 4 | meridian | `City.html` (Neon Meridian) | 20. High Speed Internet |
+| 5 | mars | `Mars.html` (Mars) | 21. More Livable Zones |
+
+To add one: give its goal a story in `world.csv`, add it to `EPISODES` in `episodes.js`, and to `SOURCES` in build-goals.mjs.
+The goal's name comes from `world.csv`, and its folder name and color from `WORLD_ART` in `js/world-goals.js`. The build stops
+when the three don't agree.
+
+Nothing it reads is changed. The site's files are read from `../cloudroot/project/goals/` at build time, so rebuild after they
+change, and change them there, not in the plugin.
+
+### cave and kelp (`SOURCES` with `world`)
+
+Each is its folder's `world.js` bundled with esbuild, with its modules (`flythru.js`, `panels.js`, `assets.js`, `found.js`...),
+in a page of its own: its `#fullscreen` from its `index.html` (without localsite's header, readme and talk circle), and its
+stylesheets. Its `hotspots.csv`, `assets.csv`, `floorplan.svg` and `found.csv` go in the bundle as files. The Abyssal Garden MIT
+notice is put at the top of kelp's script, and the build stops if it's missing. nav.js finds the world through its own API
+(`window.GroundwaterWorld`, `window.AbyssWorld`) and its panel through `window.GoalsEpisodes.attach`, which `panels.js` calls.
+
+### canopy, meridian and mars (`SOURCES` with `file`)
+
+1. **Readable copies.** Each script is printed a statement to a line (esbuild, unminified) and written with its page to
+   `unminified/City.html`, `jungle.html` and `Mars.html`. Their names stay minified. They're for reading and for writing patches
+   against: each build overwrites them.
+2. **What's discarded** is taken out of the markup: the title, the subtitle and the "Other worlds" footer. The key list (`#k`)
+   is kept, with the new keys added, since it's the only list of the scene's keys.
+3. **Patches** in `goals/<story>/patches.js`, made with `goals/patch.js`'s `patch(find, replace, why)`: each `find` is text
+   that has to be in the readable script exactly once, or the build stops and names the patch. They hand the scene's insides
+   to `window.SceneHook` (`goals/scene.js`): its density field (`sdp`), its camera state, viewpoints, uniforms and device,
+   a call each frame (where the fly-through takes the camera) and at the end of its main pass (where added things are
+   drawn), its field of view (for zoom), and leaving mouse look without its pause menu.
+4. The ring page is bundled (as in build-worlds), and the scripts are minified again.
+
+Beside each scene's patches, in `goals/<story>/`: `hotspots.csv` (a row with a `view` is one of its viewpoints, keys 1–0),
+`assets.csv` (the kinds, whose meshes and drawings are in `goals/scene-assets.js`), and `floorplan.svg`. The floorplan is
+drawn from the scene itself: run `npm run plans` (a server on localhost:8766 that writes only those three files), and in the
+episode's console in the preview, `await fetch("http://localhost:8766/" + GOALS_BOOT.world, { method: "POST", body: await
+GoalsEpisodes.floorplan() })`. `SOURCES` gives each scene its floorplan's two heights (`plan`), the light for what's added
+(`light`), and whether F starts the fly-through (`flyKey`; canopy's F is its own walk or fly).
+
+The scene's keys are pressed by dispatching `KeyboardEvent`s (viewpoints are Digit1–Digit0, cinematic mode is KeyC), and its
+state is read from `body`'s classes: `l` loading, `m` menu, `g` playing, `on` started, `cine` cinematic, `e` error, `p`
+pointer lock. A scene that changes those ids, classes or keys needs nav.js changed too.
+
+### What nav.js adds to every episode (`goals/nav.js`, `goals/nav.css`)
+
+- **The Episodes tab** (first of Episodes, Interaction, Goals in the first icon's panel, `world/panels.js`): the five, each
+  with its story's name and goal, "You're here", and "Tour all episodes". nav.js gives it `window.GoalsEpisodes`.
+- **Ways between them:** the Episodes tab, the goals menu (a goal with a story says "Fly in", or "You're here", and links to
+  `#story=`), "Visualize", the found things in cave and kelp, keys `[` `]` (previous and next), `P` (Episodes), `G` (Goals) and
+  `T` (tour; not in cave, where T is its own tour of its viewpoints). `E` is up in every world, so it isn't used.
+- **The tour:** each episode for 60 seconds (`TOUR_SECONDS`) with the camera flying by itself (a scene's cinematic mode, a
+  world's fly-through), then the next. Taking over the camera stops it.
+- Going to another episode opens an iris in its goal's color from what was clicked, and a card names the next one while it
+  loads.
+- In the three scenes, which have no panel of their own: no intro screen (once loaded, its start button is pressed), and what
+  cave and kelp have (`goals/scene.js`): the fly-through and its controls in the lower right, the mouse as there (drag to
+  look, a click for mouse look, the wheel to zoom in it), the hotspots on the floorplan, and assets to add. Its commands are
+  tools too (`<story>_viewpoint`, `_cinematic`, `_music`, `_sound`, and `_fly_to`, `_flight`, `_add_asset`...).
+- Tools in every episode: `goals_travel` and `goals_tour`, listed under Interaction and given to the browser's agent through
+  WebMCP where there is one.
+- Things added by describing them (`<story>_add`, `world/added.js`, whose format is `world/ADDED.md`): flat shapes moved by
+  the GPU. kelp's defaults are `aquatic/added.csv`, and the three scenes' are the trees in `world/trees.csv` (in `FILES`).
+  `scene.js` draws them in the scene's pass with its light (`shapeLayer`).
+- The plugin remembers the last episode (`localStorage` `goals-plugin.world`).
+
+The site's modules fetch their files and set links from `import.meta.url`. The build replaces that with a URL under `BASE`
+(`https://goals.buzz.invalid/project/goals/...`), and nav.js answers `fetch()` for `BASE` from the bundled files. A goal
+without an episode opens on `SITE` (`https://cloud.model.earth`) in a new tab.
+
+### Checking it
+
+`npm run build:goals`, then `npm run preview:goals` and open http://localhost:8765/goals/preview.html. `goals/preview.html` runs
+`goals-plugin/plugin.js` with a small stand-in for Buzz's host (only what the plugin uses). In an episode's console,
+`GoalsEpisodes` has `go(story)`, `tour.set(on)`, `panels`, and in a scene `view(n)`, `flight`, `field(x, y, z)`, `camera()` and
+`floorplan()`. Pointer lock is refused to the browser tools' clicks, in every episode, so mouse look is checked by hand.
+
+If a world stops while loading ("Letting in the light…") and `navigator.gpu.requestAdapter()` doesn't answer in the top page
+either, Chrome's GPU process is stuck: wait half a minute and reload.
+
+### On the site
+
+The build also copies `goals-plugin/plugin.js` to `../cloudroot/project/goals/world/goals-plugin.js` (`SITE_COPY`). That folder's
+`index.html` shows it below localsite's header, at http://cloudroot.localhost/project/goals/world/, and opens the episode in
+the address: `#story=mars`, with `&tour=1` to tour them from there. Going to another episode changes the address (without
+adding to the history). Its stand-in for Buzz's host passes the address as `ctx.story`, which Buzz doesn't have.
+
+Each scene is also written on its own, for its page in its goal's folder: `world/conservation/canopy.js`,
+`world/internet/meridian.js` and `world/space/mars.js`, and the ring they share, `world/goals-ring.js`. Each folder's
+`index.html` loads its `.js` into `#fullscreen` (an iframe, as in the plugin) instead of its `index.md`. There, going to another
+episode (nav.js posts it to the page) opens that one's page, `world/<its goal's folder>/`, and a tour goes on at the world page.
+On the site, links to an episode go to its folder (`episodes.js` `storyUrl`, `world-goals.js`'s squares); nav.js's `storyOf`
+knows those in the plugin. Every `localsite.js` include under `world/` has `&defaultlook=dark`.
+
+CloudRoot's dev server (`cd worker && npm run dev` in ../cloudroot, port 3701) serves a new file only after it restarts. A
+changed file shows on reload, after `fetch(url, { cache: "reload" })` in the page's console when the browser has the old one.
+The copy is a 1.8 MB generated file in the `project` repo, and the scenes' pages add 1.7 MB more (`goals-ring.js` and the three
+`.js`): say so before they're committed.
+
+### Not done yet
+
+In the three scenes: the "Stop all motion" button and double-click (the scenes have no pause for everything that moves), the
+fly-through's music button, and assets that move. Paths for the fly-through (`through` hotspots) aren't written yet.

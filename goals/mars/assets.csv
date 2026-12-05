@@ -1,0 +1,5 @@
+# What can be added to Mars (goals/scene-assets.js draws them). The fields are explained in world/README.md.
+id,name,short,scale,max,keep,moves,distance,says
+dome,Habitat dome,Dome,1,3,ground,false,16,"a pressurized habitat dome, a place to live"
+rover,Rover,Rover,1.4,3,ground,false,9,"a rover that scouts for water ice and places to build"
+solar-array,Solar array,Solar,1,4,ground,false,12,"a solar array that powers the habitat"

@@ -1,0 +1,18 @@
+{
+  "name": "mars-plugin",
+  "private": true,
+  "description": "Mars (WebGPU) packaged as a Buzz plugin",
+  "type": "module",
+  "scripts": {
+    "build:plugin": "node build-plugin.mjs",
+    "build:worlds": "node build-worlds.mjs",
+    "build:goals": "node build-goals.mjs",
+    "preview:goals": "python3 -m http.server 8765",
+    "plans": "node goals/save-plans.mjs"
+  },
+  "main": "plugin/plugin.js",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "0.160.0"
+  }
+}

@@ -1,0 +1,13 @@
+# Where the fly-through goes in Emerald Canopy, and what's on its floorplan (goals/scene.js). view is one of the scene's
+# viewpoints (its keys 1–0), flown to and pinned where it is. Other rows are as world/README.md explains.
+name,short,view,says
+Ruins in the trees,Ruins,1,"ruins among the trees, where the walk begins"
+Stone guardian,Guardian,2,"a stone guardian, overgrown in the green light"
+Shrine,Shrine,3,"the shrine at the top of its steps, with its glowing light"
+Buttress roots,Roots,4,"the buttress roots of a giant tree"
+Up the giant tree,Giant,5,"up a giant tree into the canopy"
+Trunks in the mist,Mist,6,"tall trunks in the mist"
+Waterfall,Falls,7,"a waterfall behind the leaves"
+Sunlit clearing,Clearing,8,"a clearing where the sun comes through the canopy"
+Fallen trees,Fallen,9,"fallen trees on the forest floor"
+Fern valley,Ferns,10,"a valley of ferns between the cliffs"

@@ -1,0 +1,13 @@
+# Where the fly-through goes on Mars, and what's on its floorplan (goals/scene.js). view is one of the scene's viewpoints
+# (its keys 1–0), flown to and pinned where it is. Other rows are as world/README.md explains.
+name,short,view,says
+Rock arch,Arch,1,"a rock arch in the canyon"
+Canyon floor,Floor,2,"the canyon floor, with wind-worn stones"
+Spire at sunrise,Spire,3,"a rock spire against the sun"
+The rover,Rover,4,"the rover, exploring the canyon"
+Layered cliffs,Cliffs,5,"cliffs laid down in layers"
+Narrow canyon,Narrows,6,"a narrow canyon between the rocks"
+Mesas,Mesas,7,"a spire and the mesas beyond it"
+Dust devil,Dust,8,"a dust devil crossing the plain"
+Over the mesas,Over,9,"over the tops of the mesas"
+Boulder field,Boulders,10,"a field of boulders below a spire"

@@ -1,0 +1,50 @@
+/* build-goals.mjs adds this to each episode, after the site's world-goals.css and panels.css. With nav.js.
+   In the three scenes, the layer (.gn-layer) is #fullscreen, for panels.js; in cave and kelp it's in the world's #fullscreen. */
+
+/* A scene without its intro screen: until it has started (body.on), only its loading bar shows, low in the middle. Its title,
+   subtitle and "Other worlds" footer are taken out by the build. */
+body:not(.on) #m { background: none; }
+body:not(.on) #m :is(.t, .u), body:not(.on) :is(#g, #k) { display: none; }
+body:not(.on) #n { left: 50%; right: auto; top: auto; bottom: 12vh; width: min(22em, 80vw); transform: translateX(-50%); align-items: center; text-align: center; }
+body:not(.on) #a, body:not(.on) #l { width: 100%; }
+
+/* The layer over the scene, and panels.js's icons and panel in it. Above jungle's guide (#cg, z-index 50) */
+.gn-layer { position: absolute; inset: 0; z-index: 60; pointer-events: none; color: #eef4fb; font: 500 13px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-user-select: none; user-select: none; }
+.gn-layer > :is(#worldIcons, #worldPanel, #flyThru, .gn-tour, .gn-iris) { pointer-events: auto; }
+#fullscreen > .gn-layer { z-index: 120; } /* in cave and kelp: over the world's panel (110) and fly-through (102) */
+.gn-layer p { margin: 0; }
+.gn-layer > :is(#worldIcons, #worldPanel, #flyThru) { transition: opacity .4s; }
+.gn-layer.gn-cine > :is(#worldIcons, #worldPanel, #flyThru) { opacity: 0; pointer-events: none; }
+
+
+/* The goal's card, while the scene loads and for a moment after */
+.gn-card, .gn-iris { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; text-shadow: 0 2px 14px #000; }
+.gn-card { background: radial-gradient(55% 55% at 50% 45%, color-mix(in srgb, var(--goal-color) 45%, transparent), transparent 75%); transition: opacity 1.6s ease, background 1.2s ease; }
+.gn-card.gn-arrive { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--goal-color) 70%, #000), #000 75%); transition: none; }
+.gn-card.gn-play { background: transparent; }
+.gn-card.gn-gone { opacity: 0; }
+:is(.gn-card, .gn-iris) .gn-icon { width: min(20vmin, 128px); height: min(20vmin, 128px); filter: drop-shadow(0 0 22px var(--goal-color)); }
+:is(.gn-card, .gn-iris) .gn-icon svg { width: 100%; height: 100%; color: #fff; }
+:is(.gn-card, .gn-iris) .gn-goal { font-size: 13px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; opacity: .9; }
+:is(.gn-card, .gn-iris) h2 { margin: 0; font: 700 clamp(30px, 5.5vw, 64px)/1 "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; }
+.gn-card .gn-from { opacity: .75; }
+.gn-card .gn-keys { margin-top: 10px; font-size: 12px; opacity: .7; }
+.gn-card .gn-keys b { display: inline-block; min-width: 1.6em; padding: 0 4px; border: 1px solid #ffffff55; border-radius: 4px; }
+
+/* Leaving: an iris in the next goal's color opens from what was clicked */
+.gn-iris { z-index: 200; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--goal-color) 70%, #000), #000 75%); clip-path: circle(0 at var(--x) var(--y)); transition: clip-path .7s cubic-bezier(.6, 0, .2, 1); }
+.gn-iris.gn-open { clip-path: circle(150vmax at var(--x) var(--y)); }
+
+.gn-toast { position: absolute; top: 76px; left: 50%; transform: translateX(-50%); padding: 7px 16px; border-radius: 999px; background: rgba(10, 14, 22, .8); opacity: 0; transition: opacity .3s; white-space: nowrap; }
+.gn-toast.gn-on { opacity: 1; }
+
+/* In the cinematic bar at the top: the site's voice controls can be in the lower right */
+.gn-tour { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); white-space: nowrap; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; border: 1px solid #ffffff2e; border-radius: 999px; background: rgba(10, 14, 22, .78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.gn-tour[hidden] { display: none; }
+.gn-tour button { font: inherit; color: inherit; cursor: pointer; padding: 3px 12px; border: 1px solid #ffffff40; border-radius: 999px; background: transparent; }
+.gn-tour button:hover { background: #ffffff1a; }
+
+/* The goals with an episode in this plugin */
+.gn-tile .goals-world-art { box-shadow: 0 0 0 2px var(--goal-color), 0 0 18px color-mix(in srgb, var(--goal-color) 60%, transparent); }
+.gn-tile::before { content: "Fly in"; position: absolute; z-index: 2; top: 6px; right: 6px; padding: 1px 8px; border-radius: 999px; background: var(--goal-color); color: #fff; font-size: 11px; font-weight: 600; pointer-events: none; }
+.gn-tile[aria-current=true]::before { content: "You're here"; }

@@ -1,0 +1,5 @@
+# What can be added to Emerald Canopy (goals/scene-assets.js draws them). The fields are explained in world/README.md.
+id,name,short,scale,max,keep,moves,distance,says
+sapling,Sapling,Sapling,1.6,6,ground,false,7,"a young tree, planted and staked, to grow the canopy back"
+planting-drone,Tree-planting drone,Drone,1.6,3,open,false,8,"a drone that drops seed pods where the forest was cleared"
+toucan,Toucan,Toucan,1.4,4,ground,false,6,"a toucan, which spreads the seeds of the fruit it eats"
