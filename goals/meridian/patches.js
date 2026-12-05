@@ -14,6 +14,6 @@ export default [
   patch("x.draw(4, Yi)), x.end(), x = b.beginRenderPass(Ts)", "x.draw(4, Yi)), window.SceneHook.draw(x), x.end(), x = b.beginRenderPass(Ts)",
     "what's been added is drawn in the scene's own pass, behind what's in front of it"),
   patch('setTimeout(ft, 15e3, "meridianLoad", ""), Ft(true), requestAnimationFrame(',
-    'setTimeout(ft, 15e3, "meridianLoad", ""), Ft(true), ' + ready({ F: "_", X: "r0", Y: "i0", Z: "c0", yaw: "kt", pitch: "Ct", v: ["Pt", "It", "Lt"], poses: "C1", look: "Zt", canvas: "U0", U: "ct", device: "Be", format: "M0", depth: "Kt", samples: "j0", tanh: "vt", tan0: .6, menu: "_0", cine: "R0", bounds: { r: 150, y0: 1.6, y1: 172 } }) + ", requestAnimationFrame(",
+    'setTimeout(ft, 15e3, "meridianLoad", ""), Ft(true), ' + ready({ F: "_", X: "r0", Y: "i0", Z: "c0", yaw: "kt", pitch: "Ct", v: ["Pt", "It", "Lt"], poses: "C1", look: "Zt", canvas: "U0", U: "ct", device: "Be", format: "M0", depth: "Kt", samples: "j0", tanh: "vt", tan0: .6, menu: "_0", cine: "R0", bounds: { r: 150, y0: 1.6, y1: 172 }, more: "sound: { muted: () => vn, mute: () => nc() }" }) + ", requestAnimationFrame(",
     "the scene's insides, once it's running"),
 ];

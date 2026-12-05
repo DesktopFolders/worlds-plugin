@@ -14,6 +14,6 @@ export default [
   patch("h.draw(4, Ha), h.end(), h = C.beginRenderPass(ds)", "h.draw(4, Ha), window.SceneHook.draw(h), h.end(), h = C.beginRenderPass(ds)",
     "what's been added is drawn in the scene's own pass, behind what's in front of it"),
   patch('setTimeout(xt, 15e3, "marsLoad", ""), $t(true), requestAnimationFrame(',
-    'setTimeout(xt, 15e3, "marsLoad", ""), $t(true), ' + ready({ F: "p", X: "ye", Y: "we", Z: "be", yaw: "Ot", pitch: "Gt", v: ["Ft", "It", "Wt"], poses: "Dt", look: "Mo", canvas: "tt", U: "ht", device: "X", format: "qe", depth: "nn", samples: "ct", tanh: "St", tan0: .6, menu: "rt", cine: "He", bounds: { r: 150, y0: -52, y1: 1.5 } }) + ", requestAnimationFrame(",
+    'setTimeout(xt, 15e3, "marsLoad", ""), $t(true), ' + ready({ F: "p", X: "ye", Y: "we", Z: "be", yaw: "Ot", pitch: "Gt", v: ["Ft", "It", "Wt"], poses: "Dt", look: "Mo", canvas: "tt", U: "ht", device: "X", format: "qe", depth: "nn", samples: "ct", tanh: "St", tan0: .6, menu: "rt", cine: "He", bounds: { r: 150, y0: -52, y1: 1.5 }, more: "sound: { muted: () => Xt, mute: () => _a() }" }) + ", requestAnimationFrame(",
     "the scene's insides, once it's running"),
 ];

@@ -15,6 +15,6 @@ export default [
     "what's been added is drawn in the scene's own pass, behind what's in front of it"),
   patch('typeof Mn < "u" && Mn && (window.__j = { F: M, lookAt: go, RUS: ln, RUH: es, POSES: bt, game: Xn, RUC: Gt, RUB: en, RUZ: Dt, STREAM: $e, WF: Z });',
     ready({ F: "M", X: "Ne", Y: "Ue", Z: "Fe", yaw: "gn", pitch: "bn", v: ["xn", "Ut", "yn"], poses: "bt", look: "go", canvas: "pt", U: "Ht", device: "re", format: "nt", depth: "Cn", samples: "Mt", tanh: "nn", tan0: .6, menu: "St", cine: "lt", bounds: { r: 150, y0: -52, y1: -1.2 },
-      more: "walk: (on) => { yt = on ? 1 : 0; R0 = yt ? 1.3 : 0; M[Ut] = 0; }" }) + ";",
+      more: "walk: (on) => { yt = on ? 1 : 0; R0 = yt ? 1.3 : 0; M[Ut] = 0; }, sound: { muted: () => on, mute: () => ia() }" }) + ";",
     "the scene's insides, once it's running (in place of its debug hook, window.__j)"),
 ];

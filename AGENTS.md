@@ -71,7 +71,8 @@ notice is put at the top of kelp's script, and the build stops if it's missing. 
    that has to be in the readable script exactly once, or the build stops and names the patch. They hand the scene's insides
    to `window.SceneHook` (`goals/scene.js`): its density field (`sdp`), its camera state, viewpoints, uniforms and device,
    a call each frame (where the fly-through takes the camera) and at the end of its main pass (where added things are
-   drawn), its field of view (for zoom), and leaving mouse look without its pause menu.
+   drawn), its field of view (for zoom), its sound's mute and M key (`sound`, for the fly-through's sound button, whose level
+   is a gain scene.js puts in front of its AudioContext's destination), and leaving mouse look without its pause menu.
 4. The ring page is bundled (as in build-worlds), and the scripts are minified again.
 
 Beside each scene's patches, in `goals/<story>/`: `hotspots.csv` (a row with a `view` is one of its viewpoints, keys 1–0),
@@ -142,5 +143,5 @@ The copy is a 1.8 MB generated file in the `project` repo, and the scenes' pages
 
 ### Not done yet
 
-In the three scenes: the "Stop all motion" button and double-click (the scenes have no pause for everything that moves), the
-fly-through's music button, and assets that move. Paths for the fly-through (`through` hotspots) aren't written yet.
+In the three scenes: the "Stop all motion" button and double-click (the scenes have no pause for everything that moves), and
+assets that move. Paths for the fly-through (`through` hotspots) aren't written yet.

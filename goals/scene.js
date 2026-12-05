@@ -8,7 +8,8 @@
      step(dt)      called each frame instead of its own walking or flying: true while the fly-through has the camera
      draw(pass)    called at the end of its main render pass
      ready(h)      once it runs: h is { F, X, Y, Z, YAW, PITCH, V, poses, look, canvas, U, device, format, depth, samples(),
-                   zoom(k), menu(), cine(), bounds: { r, y0, y1 }, walk? } (goals/patch.js)
+                   zoom(k), menu(), cine(), bounds: { r, y0, y1 }, walk?, sound? } (goals/patch.js). sound is { muted(), mute() }:
+                   whether all its sound is off, and its M key, which turns it on or off
    Nothing is allocated per frame. */
 import { flyThru } from "@goals/world/flythru.js";
 import { parseCsv, hotspotsFrom } from "@goals/world/csv.js";
@@ -24,6 +25,14 @@ const STEP = 1.5; // the field's cells, in meters
 export function sceneWorld({ here, ep, layer, base, files, say, press, ready }) {
   let h = null, flight = null, B = null, assetsNow = null, flat = null;
   const hook = window.SceneHook = { sdp: null, step: () => false, draw: () => {}, ready: (insides) => { h = insides; B = h.bounds; begin().catch((e) => console.error("Goals scene", e)); } };
+
+  // ---- Its sound's level, for the fly-through's sound button: everything the scene plays goes to its AudioContext's
+  // destination, which here is a gain in front of the real one. The scene makes its contexts once it starts, after this.
+  const loud = { level: 1, outs: [] };
+  if (window.AudioContext) window.AudioContext = class extends window.AudioContext {
+    constructor(...a) { super(...a); this.out = super.createGain(); this.out.gain.value = loud.level; this.out.connect(super.destination); loud.outs.push(this.out); }
+    get destination() { return this.out || super.destination; }
+  };
 
   // ---- The field: meters to what's solid. The scene's density only says so within a meter, so a coarser field is made
   // from it as the scene starts: from each cell in the open to the nearest solid one.
@@ -93,6 +102,12 @@ export function sceneWorld({ here, ep, layer, base, files, say, press, ready }) 
       changed: (on) => { if (on) { if (h.cine()) press("KeyC"); h.walk?.(false); still(); } },
       sees: (s) => { if (s.says) say(s.says[0].toUpperCase() + s.says.slice(1)); },
       leap: (p, at, s) => { if (s.view) pose(s.view - 1); else look(p, at); flight.hold(); if (s.says) say(s.says[0].toUpperCase() + s.says.slice(1)); },
+      // its sound button (M), with the level on its slider
+      sound: h.sound && {
+        name: "sound", get on() { return !h.sound.muted(); },
+        play(on) { if (on === !h.sound.muted()) return; try { h.sound.mute(); } catch { /* before its sound has started */ } if (on) for (const o of loud.outs) o.context.resume(); },
+        get level() { return loud.level; }, set level(l) { loud.level = l; for (const o of loud.outs) o.gain.setTargetAtTime(l, o.context.currentTime, .05); },
+      },
     });
     hook.step = (dt) => { flight.step(dt); h.zoom(flight.zoom); return flight.on; };
 
@@ -240,6 +255,7 @@ struct O { @builtin(position) p: vec4f, @location(0) n: vec3f, @location(1) k: v
     const MOVE = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
     addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.target?.closest?.("input, select, textarea, [contenteditable], #flyThru, #worldPanel")) return;
+      if (e.code === "KeyM") setTimeout(flight.showSound); // the scene's own key for its sound: the button follows it
       if (MOVE.has(e.code) || /^Digit\d$/.test(e.code)) { if (flight.on) flight.stop(); }
       else if (e.code === "KeyF" && ep.flyKey && !e.repeat && !h.menu()) { if (flight.on) flight.stop(); else flight.start(); flight.openPanel(); }
     }, true);
