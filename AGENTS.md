@@ -22,7 +22,7 @@ inject"), so the Goals plugin reads `ctx.story`, which only the site's stand-in 
 | Build | Command | Output |
 |---|---|---|
 | `build-worlds.mjs` | `npm run build:worlds` | `worlds-plugin/`, the "Worlds" plugin |
-| `build-goals.mjs` | `npm run build:goals` | `goals-plugin/`, the "Goals" plugin, `unminified/` (readable copies of the three scenes), and a copy of its plugin.js on the site (below) |
+| `build-goals.mjs` | `npm run build:goals` | `goals-plugin/`, the "Goals" plugin, `unminified/` (readable copies of the three scenes and the pages), and a copy of its plugin.js on the site (below) |
 
 ## build-worlds.mjs
 
@@ -32,22 +32,24 @@ needs those files, or its `FILES` list changed, before it runs again.
 
 ## build-goals.mjs
 
-Prepares the `goals-plugin/` subfolder, a Buzz plugin ("Goals", `northstar.goals`) with five episodes, each a 3D world for one
+Prepares the `goals-plugin/` subfolder, a Buzz plugin ("Goals", `northstar.goals`) with seven episodes, each a 3D world for one
 of the 22 goals of Project Goals. An episode's id is its goal's story (the Story column of `world.csv`), everywhere: in the
 plugin, in the world page's `#story=`, and in the Episodes tab. The order and titles are in
 `../cloudroot/project/goals/world/episodes.js`.
 
 | # | story | Source | Goal |
 |---|---|---|---|
-| 1 | cave | `../cloudroot/project/goals/world/groundwater/` (Cave on the Edge) | 0. Groundwater |
-| 2 | kelp | `../cloudroot/project/goals/world/aquatic/` (Kelp Forest: Abyssal Garden, MIT) | 14. Aquatic Life |
-| 3 | canopy | `jungle.html` (Emerald Canopy) | 12. Restoring Treecover |
-| 4 | meridian | `City.html` (Neon Meridian) | 20. High Speed Internet |
-| 5 | mars | `Mars.html` (Mars) | 21. More Livable Zones |
+| 1 | biodiversity | `../cloudroot/project/goals/world/biodiversity/scene.html` (Heritage Grove, MIT), a page | 11. Biodiverse Development |
+| 2 | cave | `../cloudroot/project/goals/world/groundwater/` (Cave on the Edge) | 0. Groundwater |
+| 3 | kelp | `../cloudroot/project/goals/world/aquatic/` (Kelp Forest: Abyssal Garden, MIT) | 14. Aquatic Life |
+| 4 | canopy | `jungle.html` (Emerald Canopy) | 12. Restoring Treecover |
+| 5 | meridian | `City.html` (Neon Meridian) | 20. High Speed Internet |
+| 6 | mars | `Mars.html` (Mars) | 21. More Livable Zones |
+| 7 | economy | `../cloudroot/project/goals/world/economy/scene.html` (City Holiday Celebrations), a page | 8. Vibrant Economies |
 
 To add one: give its goal a story in `world.csv`, add it to `EPISODES` in `episodes.js`, and to `SOURCES` in build-goals.mjs.
 The goal's name comes from `world.csv`, and its folder name and color from `WORLD_ART` in `js/world-goals.js`. The build stops
-when the three don't agree.
+when the three don't agree. A page (below) is added in `SOURCES` only.
 
 Nothing it reads is changed. The site's files are read from `../cloudroot/project/goals/` at build time, so rebuild after they
 change, and change them there, not in the plugin.
@@ -59,6 +61,32 @@ in a page of its own: its `#fullscreen` from its `index.html` (without localsite
 stylesheets. Its `hotspots.csv`, `assets.csv`, `floorplan.svg` and `found.csv` go in the bundle as files. The Abyssal Garden MIT
 notice is put at the top of kelp's script, and the build stops if it's missing. nav.js finds the world through its own API
 (`window.GroundwaterWorld`, `window.AbyssWorld`) and its panel through `window.GoalsEpisodes.attach`, which `panels.js` calls.
+
+### Pages: biodiversity and economy (`SOURCES` with `page`)
+
+A page is a finished scene of the site's: one self-contained file, `scene.html` in its goal's folder (`page`), built by its own
+`tools/build.mjs` from a `src/` folder (`src`, from the Project Goals folder: Heritage Grove's is its own folder, City Holiday
+Celebrations' is `../cloudroot/project/builder/atlanta-city-holiday-celebrations-scene/`, the builder's build). Its folder's
+`index.html` shows it with the controls, from `<story>.js` (On the site, below). It isn't in `episodes.js`, and its goal has no
+story in `world.csv`, so its `SOURCES` entry gives its `title`, its `goal`'s number and the episode it goes `before` (or none, for
+last).
+
+1. Its script is joined from `src/` as its tools join it (`join`: `"wgsl"`, `src/*.wgsl` and `*.js`, as Heritage Grove's;
+   `"js"`, `src/NN-*.js` with the shaders inside, as the builder's builds), and minified the same way it has to match
+   `scene.html`'s own, or the build stops: rebuild the page, and copy a builder build's `index.html` to `scene.html`.
+2. A readable copy is written to `unminified/<story>.html`, with the source's own names, what its patches are written against.
+3. Its patches, `<dir>/patches.js` (`dir`, from here): `goals/economy/`, and for Heritage Grove CloudRoot's
+   `buzz/worldseasons/grove/`, which WorldSeasons Spring (build-world.mjs there) uses too. A patch with script `"html"` is found
+   in its markup. Its hotspots, assets and floorplan are in `dir` too. They do what a scene's do (below), and also hide its start
+   menu: nav.js presses its Start (`#d`) once it's ready (`body.m`, added only then), and its menu opens from a fourth icon after
+   the panel's, or Esc. Its own drag to look is taken out (scene.js's would turn it twice), and its tour is also C, a scene's
+   cinematic mode (`ownTour`: T stays its tour).
+4. The CSS the scenes share goes before its `</head>`, and it's minified again. Its notice stays at the top (`mit`: an MIT
+   License, which the build checks for).
+
+To add one, such as the builder's next scene: copy its build's `index.html` to `world/<goal's folder>/scene.html`, make that
+folder's `index.html` as `economy/index.html` (loading `<story>.js`), add it to `SOURCES`, and write `goals/<story>/patches.js`
+from `unminified/<story>.html` (start from economy's), with `hotspots.csv` and `assets.csv`. Then draw its floorplan (Checking it).
 
 ### canopy, meridian and mars (`SOURCES` with `file`)
 
@@ -136,7 +164,8 @@ the address: `#story=mars`, with `&tour=1` to tour them from there. Going to ano
 adding to the history). Its stand-in for Buzz's host passes the address as `ctx.story`, which Buzz doesn't have.
 
 Each scene is also written on its own, for its page in its goal's folder: `world/conservation/canopy.js`,
-`world/internet/meridian.js` and `world/space/mars.js`, and the ring they share, `world/goals-ring.js`. Each folder's
+`world/internet/meridian.js`, `world/space/mars.js`, `world/biodiversity/biodiversity.js` and `world/economy/economy.js` (the
+pages, beside their `scene.html`), and the ring the three scenes share, `world/goals-ring.js`. Each folder's
 `index.html` loads its `.js` into `#fullscreen` (an iframe, as in the plugin) instead of its `index.md`. There, going to another
 episode (nav.js posts it to the page) opens that one's page, `world/<its goal's folder>/`, and a tour goes on at the world page.
 On the site, links to an episode go to its folder (`episodes.js` `storyUrl`, `world-goals.js`'s squares); nav.js's `storyOf`

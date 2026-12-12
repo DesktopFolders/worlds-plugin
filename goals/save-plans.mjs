@@ -7,7 +7,7 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const here = path.dirname(fileURLToPath(import.meta.url)), STORIES = ['canopy', 'meridian', 'mars'];
+const here = path.dirname(fileURLToPath(import.meta.url)), STORIES = ['canopy', 'meridian', 'mars', 'economy'];
 createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   const story = req.url.slice(1);
