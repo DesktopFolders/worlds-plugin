@@ -11,10 +11,12 @@ body:not(.on) #a, body:not(.on) #l { width: 100%; }
 /* The layer over the scene, and panels.js's icons and panel in it. Above jungle's guide (#cg, z-index 50) */
 .gn-layer { position: absolute; inset: 0; z-index: 60; pointer-events: none; color: #eef4fb; font: 500 13px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-user-select: none; user-select: none; }
 .gn-layer > :is(#worldIcons, #worldPanel, #flyThru, .gn-tour, .gn-iris) { pointer-events: auto; }
+/* panels.js puts #worldIcons in a .talk-circle-topleft row as wide as the layer: only its icons take the pointer, not the row */
+.gn-layer > .talk-circle-topleft > #worldIcons > * { pointer-events: auto; }
 #fullscreen > .gn-layer { z-index: 120; } /* in cave and kelp: over the world's panel (110) and fly-through (102) */
 .gn-layer p { margin: 0; }
 .gn-layer > :is(#worldIcons, #worldPanel, #flyThru) { transition: opacity .4s; }
-.gn-layer.gn-cine > :is(#worldIcons, #worldPanel, #flyThru) { opacity: 0; pointer-events: none; }
+.gn-layer.gn-cine > :is(#worldIcons, #worldPanel, #flyThru), .gn-layer.gn-cine > .talk-circle-topleft > #worldIcons, .gn-layer.gn-cine > .talk-circle-topleft > #worldIcons > * { opacity: 0; pointer-events: none; }
 
 
 /* The goal's card, while the scene loads and for a moment after */
