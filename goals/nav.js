@@ -78,9 +78,9 @@ function say(text) { toast.textContent = text; toast.classList.add("gn-on"); cle
 
 // ---- The panel: a scene's own, made here, or the world's, which it hands over (attach)
 let panels = null, flight = null;
-const list = order.map((id) => ({ story: id, title: episodes[id].title, goal: episodes[id].goal, name: episodes[id].name, color: episodes[id].color, icon: base + episodes[id].icon }));
+const list = order.map((id) => ({ story: id, title: episodes[id].title, label: episodes[id].label, line: episodes[id].line, goal: episodes[id].goal, name: episodes[id].name, color: episodes[id].color, icon: base + episodes[id].icon }));
 window.GoalsEpisodes = {
-  list, here,
+  list, here, site,
   go: (story, from) => travel(story, { from }),
   tour: { get on() { return touring; }, set(on) { tour(on); } },
   attach(p) { if (panels && scene) return; panels = p.panels; flight = p.flight || flight; addTools(); },

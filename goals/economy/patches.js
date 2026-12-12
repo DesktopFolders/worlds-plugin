@@ -1,4 +1,4 @@
-// economy (City Holiday Celebrations: Tech Square, ../cloudroot/project/goals/world/economy/scene.html, built from
+// economy (Studio Square, from City Holiday Celebrations: Tech Square, ../cloudroot/project/goals/world/economy/scene.html, built from
 // ../cloudroot/project/builder/atlanta-city-holiday-celebrations-scene/src): what goals/scene.js needs from it, through
 // window.SceneHook, so it has what the other scenes have: the fly-through and its controls, the mouse (drag to look, a click
 // for mouse look, the wheel to zoom in it), the Episodes, Hotspots and Assets panel, and things to add. Its start menu isn't
@@ -69,7 +69,8 @@ export default [
   // ---- its markup
   patch('<div id="menu">', '<div id="menu" hidden>',
     "no start menu: nav.js presses its Start once it's ready, and the menu opens from its icon or Esc", 'html'),
-  patch('<h1>City Holiday Celebrations</h1>', '<h1>Tech Square</h1>', "its menu's heading is the episode's name", 'html'),
+  patch('<h1>City Holiday Celebrations</h1>', '<h1>Studio Square</h1>', "its menu's heading is the episode's name", 'html'),
+  patch('<p>Tech Square on 5th Street,', '<p>Studio Square on 5th Street,', "and its first line names it too", 'html'),
   patch('<button id="start" class="main">Start</button>', '<button id="d" class="main">Start</button>', 'its start button is #d', 'html'),
   patch('<b>T</b><span>Guided tour</span>',
     '<b>T · C</b><span>Guided tour</span><b>F</b><span>Fly-through</span><b>[ ]</b><span>Other episodes</span><b>P · G</b><span>Episodes · goals</span>',

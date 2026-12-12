@@ -34,18 +34,21 @@ needs those files, or its `FILES` list changed, before it runs again.
 
 Prepares the `goals-plugin/` subfolder, a Buzz plugin ("Goals", `northstar.goals`) with seven episodes, each a 3D world for one
 of the 22 goals of Project Goals. An episode's id is its goal's story (the Story column of `world.csv`), everywhere: in the
-plugin, in the world page's `#story=`, and in the Episodes tab. The order and titles are in
-`../cloudroot/project/goals/world/episodes.js`.
+plugin, in the world page's `#story=`, and in the Episodes tab. The order, titles and Episodes tab names are in
+`../cloudroot/project/goals/world/episodes.js`, the one list of them: the Goals plugin, the site's own episode pages and
+WorldSeasons Spring (`../buzz/worldseasons/build-world.mjs`, which leaves out an episode it has no source for) all follow it.
+An episode's `label` there is its name in the Episodes tab only, in place of its story's (Economy's is Studio Square, as
+its card and scene say), and `goal` its goal's number, for one whose goal has no story in `world.csv`.
 
 | # | story | Source | Goal |
 |---|---|---|---|
-| 1 | biodiversity | `../cloudroot/project/goals/world/biodiversity/scene.html` (Heritage Grove, MIT), a page | 11. Biodiverse Development |
-| 2 | cave | `../cloudroot/project/goals/world/groundwater/` (Cave on the Edge) | 0. Groundwater |
-| 3 | kelp | `../cloudroot/project/goals/world/aquatic/` (Kelp Forest: Abyssal Garden, MIT) | 14. Aquatic Life |
-| 4 | canopy | `jungle.html` (Emerald Canopy) | 12. Restoring Treecover |
-| 5 | meridian | `City.html` (Neon Meridian) | 20. High Speed Internet |
-| 6 | mars | `Mars.html` (Mars) | 21. More Livable Zones |
-| 7 | economy | `../cloudroot/project/goals/world/economy/scene.html` (Tech Square), a page | 8. Vibrant Economies |
+| 1 | economy | `../cloudroot/project/goals/world/economy/scene.html` (Studio Square), a page | 8. Vibrant Economies |
+| 2 | biodiversity | `../cloudroot/project/goals/world/biodiversity/scene.html` (Heritage Grove, MIT), a page | 11. Biodiverse Development |
+| 3 | cave | `../cloudroot/project/goals/world/groundwater/` (Cave on the Edge) | 0. Groundwater |
+| 4 | kelp | `../cloudroot/project/goals/world/aquatic/` (Kelp Forest: Abyssal Garden, MIT) | 14. Aquatic Life |
+| 5 | canopy | `jungle.html` (Emerald Canopy) | 12. Restoring Treecover |
+| 6 | meridian | `City.html` (Neon Meridian) | 20. High Speed Internet |
+| 7 | mars | `Mars.html` (Mars) | 21. More Livable Zones |
 
 To add one: give its goal a story in `world.csv`, add it to `EPISODES` in `episodes.js`, and to `SOURCES` in build-goals.mjs.
 The goal's name comes from `world.csv`, and its folder name and color from `WORLD_ART` in `js/world-goals.js`. The build stops
@@ -67,9 +70,8 @@ notice is put at the top of kelp's script, and the build stops if it's missing. 
 A page is a finished scene of the site's: one self-contained file, `scene.html` in its goal's folder (`page`), built by its own
 `tools/build.mjs` from a `src/` folder (`src`, from the Project Goals folder: Heritage Grove's is its own folder, City Holiday
 Celebrations' is `../cloudroot/project/builder/atlanta-city-holiday-celebrations-scene/`, the builder's build). Its folder's
-`index.html` shows it with the controls, from `<story>.js` (On the site, below). It isn't in `episodes.js`, and its goal has no
-story in `world.csv`, so its `SOURCES` entry gives its `title`, its `goal`'s number and the episode it goes `before` (or none, for
-last).
+`index.html` shows it with the controls, from `<story>.js` (On the site, below). Like every episode, it's in `episodes.js`, which gives
+its place, `title` and `goal`'s number (its goal has no story in `world.csv`).
 
 1. Its script is joined from `src/` as its tools join it (`join`: `"wgsl"`, `src/*.wgsl` and `*.js`, as Heritage Grove's;
    `"js"`, `src/NN-*.js` with the shaders inside, as the builder's builds), and minified the same way it has to match
@@ -116,8 +118,8 @@ pointer lock. A scene that changes those ids, classes or keys needs nav.js chang
 
 ### What nav.js adds to every episode (`goals/nav.js`, `goals/nav.css`)
 
-- **The Episodes tab** (first of Episodes, Interaction, Goals in the first icon's panel, `world/panels.js`): the five, each
-  with its story's name and goal, "You're here", and "Tour all episodes". nav.js gives it `window.GoalsEpisodes`.
+- **The Episodes tab** (first of Episodes, Interaction, Goals in the first icon's panel, `world/panels.js`): the seven, each
+  with its `label` or story's name, and its goal, "You're here", and "Tour all episodes". nav.js gives it `window.GoalsEpisodes`.
 - **The scenes' creators:** a scene's `SOURCES` entry names its `creator` (Senara for canopy, meridian and mars), and its logo
   is on the right of its row in the Episodes tab; pressed, it opens the creator's card. The creators, their logos and the code
   that shows them are WorldSeasons' (`../buzz/worldseasons/creators/creators.mjs` and `src/creators.ts`, or CloudRoot's
