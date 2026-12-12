@@ -25,6 +25,11 @@ body:not(.on) #a, body:not(.on) #l { width: 100%; }
 .gn-card.gn-arrive { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--goal-color) 70%, #000), #000 75%); transition: none; }
 .gn-card.gn-play { background: transparent; }
 .gn-card.gn-gone { opacity: 0; }
+/* Its text on a dark glass box, so it reads over a bright scene. z-index 0 keeps it under what the layer adds after it (the
+   panels); a scene's own menu (body.m once started) is under the layer, so the card steps aside while that's open */
+.gn-card { z-index: 0; }
+.gn-card .gn-box { display: grid; justify-items: center; gap: 6px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 22px 36px 18px; border-radius: 18px; background: rgba(4, 6, 12, .58); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+body.on.m .gn-card { opacity: 0; transition: opacity .2s; }
 :is(.gn-card, .gn-iris) .gn-icon { width: min(20vmin, 128px); height: min(20vmin, 128px); filter: drop-shadow(0 0 22px var(--goal-color)); }
 :is(.gn-card, .gn-iris) .gn-icon svg { width: 100%; height: 100%; color: #fff; }
 :is(.gn-card, .gn-iris) .gn-goal { font-size: 13px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; opacity: .9; }
@@ -50,3 +55,10 @@ body:not(.on) #a, body:not(.on) #l { width: 100%; }
 .gn-tile .goals-world-art { box-shadow: 0 0 0 2px var(--goal-color), 0 0 18px color-mix(in srgb, var(--goal-color) 60%, transparent); }
 .gn-tile::before { content: "Fly in"; position: absolute; z-index: 2; top: 6px; right: 6px; padding: 1px 8px; border-radius: 999px; background: var(--goal-color); color: #fff; font-size: 11px; font-weight: 600; pointer-events: none; }
 .gn-tile[aria-current=true]::before { content: "You're here"; }
+
+/* A scene's creator (nav.js; in WorldSeasons Spring, its bridge.js): its logo on the right of each of its episodes in the
+   Episodes tab, over the row, which makes room for it */
+#worldPanel .wp-episodes li { position: relative; }
+#worldPanel .wp-episodes li:has(> .wsc-logo-btn) > .wp-episode { padding-right: 94px; }
+#worldPanel .wp-episodes li > .wsc-logo-btn { position: absolute; right: 10px; top: 50%; translate: 0 -50%; }
+#worldPanel .wp-episodes li > .wsc-logo-btn:hover { transform: none; }

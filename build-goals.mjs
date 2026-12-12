@@ -1,6 +1,6 @@
 // Packages the seven episodes of Project Goals as ONE Buzz plugin, "Goals": the site's groundwater and aquatic worlds
 // (../cloudroot/project/goals/world/groundwater/ and aquatic/), City, jungle and Mars (the .html files next to this script), and
-// two finished pages of the site's, Heritage Grove and City Holiday Celebrations (world/biodiversity/ and economy/scene.html).
+// two finished pages of the site's, Heritage Grove and Tech Square (world/biodiversity/ and economy/scene.html).
 //   npm i && npm run build:goals     ->  goals-plugin/manifest.json + goals-plugin/plugin.js, and unminified/*.html
 //   plugin.js is copied to ../cloudroot/project/goals/world/goals-plugin.js too, which world/index.html there shows, and each
 //   scene is written there on its own too, for its goal's folder: world/conservation/canopy.js, internet/meridian.js and
@@ -31,15 +31,21 @@ const TOUR_SECONDS = 60;
 // plugin.js is also copied here, for the page that shows it on the site: /project/goals/world/ (its index.html)
 const SITE_COPY = path.join(GOALS, 'world/goals-plugin.js');
 const UNMINIFIED = path.join(here, 'unminified');
+// The scenes' creators (a SOURCES entry's creator): their logos and cards, on the right of their episodes in the Episodes tab.
+// The list, the logos and the code that shows them are WorldSeasons' (buzz/worldseasons/creators/creators.mjs and
+// src/creators.ts), the same as WorldSeasons Spring's Episodes lists show, so they're kept in one place.
+const WS = [path.resolve(here, '../buzz/worldseasons'), path.resolve(here, '../cloudroot/buzz/worldseasons')].find((d) => existsSync(path.join(d, 'creators/creators.mjs')));
+if (!WS) throw new Error('Not found: ../buzz/worldseasons/creators/creators.mjs (the scenes\' creators)');
+const { creatorsFor, CREATORS_TS } = await import(pathToFileURL(path.join(WS, 'creators/creators.mjs')).href);
 // Where each episode comes from. A world is a folder of the site's, with its world.js; a scene is an .html file here.
 const SOURCES = {
   cave: { world: 'world/groundwater', api: 'GroundwaterWorld', ownTour: true },
   kelp: { world: 'world/aquatic', api: 'AbyssWorld', license: 'abyssal-garden-license.md' },
   // A scene's light is for what's added to it (goals/scene.js): the sun's direction and color, the sky's, and the fog's color
   // and density. plan is the heights of its floorplan's two cuts. flyKey: F starts the fly-through (canopy's F is its own).
-  canopy: { file: 'jungle.html', plan: [-38, -28], light: { dir: [.3, .9, .25], sun: [1.1, 1, .8], sky: [.25, .35, .2], fog: [.32, .42, .3, .006] } },
-  meridian: { file: 'City.html', flyKey: true, plan: [4, 40], light: { dir: [.2, .7, .4], sun: [.35, .4, .6], sky: [.25, .25, .4], fog: [.06, .07, .14, .004] } },
-  mars: { file: 'Mars.html', flyKey: true, plan: [-38, -20], light: { dir: [.5, .6, -.3], sun: [.62, .46, .34], sky: [.3, .2, .15], fog: [.5, .32, .22, .006] } },
+  canopy: { file: 'jungle.html', creator: 'senara', plan: [-38, -28], light: { dir: [.3, .9, .25], sun: [1.1, 1, .8], sky: [.25, .35, .2], fog: [.32, .42, .3, .006] } },
+  meridian: { file: 'City.html', creator: 'senara', flyKey: true, plan: [4, 40], light: { dir: [.2, .7, .4], sun: [.35, .4, .6], sky: [.25, .25, .4], fog: [.06, .07, .14, .004] } },
+  mars: { file: 'Mars.html', creator: 'senara', flyKey: true, plan: [-38, -20], light: { dir: [.5, .6, -.3], sun: [.62, .46, .34], sky: [.3, .2, .15], fog: [.5, .32, .22, .006] } },
   // A page is a finished scene of the site's, a single file built by its own tools from a src/ folder: its goal's folder's
   // scene.html (page), joined from src (the folder that holds src/, from the Project Goals folder) as its tools do (join:
   // "wgsl", src/*.wgsl and *.js with the shaders in WGSL; "js", src/NN-*.js with the shaders inside). Its patches, hotspots,
@@ -47,7 +53,7 @@ const SOURCES = {
   // goal has no story in world.csv, so it gives its title, its goal's number, and the episode it goes before (or last).
   // ownTour: T is its own guided tour. Heritage Grove's patches are buzz/worldseasons/grove's, which WorldSeasons Spring uses.
   biodiversity: { page: 'world/biodiversity', src: 'world/biodiversity', join: 'wgsl', mit: true, dir: '../cloudroot/buzz/worldseasons/grove', title: 'Heritage Grove', goal: 11, before: 'cave', ownTour: true, flyKey: true, plan: [1, 6], light: { dir: [-.8, .45, .36], sun: [1.15, 1, .85], sky: [.32, .36, .42], fog: [.55, .58, .62, .004] } },
-  economy: { page: 'world/economy', src: '../builder/atlanta-city-holiday-celebrations-scene', join: 'js', dir: 'goals/economy', title: 'City Holiday Celebrations', goal: 8, ownTour: true, flyKey: true, plan: [1.5, 8], light: { dir: [.42, .5, -.76], sun: [.4, .42, .62], sky: [.2, .22, .36], fog: [.03, .03, .06, .004] } },
+  economy: { page: 'world/economy', src: '../builder/atlanta-city-holiday-celebrations-scene', join: 'js', dir: 'goals/economy', title: 'Tech Square', goal: 8, ownTour: true, flyKey: true, plan: [1.5, 8], light: { dir: [.42, .5, -.76], sun: [.4, .42, .62], sky: [.2, .22, .36], fog: [.03, .03, .06, .004] } },
 };
 if (!existsSync(GOALS)) throw new Error('Not found: ' + GOALS);
 const read = (...p) => readFileSync(path.join(...p), 'utf8');
@@ -83,6 +89,9 @@ for (const e of EPISODES) {
 }
 for (const s of Object.keys(SOURCES)) if (!EP[s]) throw new Error(`${s}: in SOURCES but not in episodes.js`);
 
+// The creators the episodes name, each logo as a data: URL
+const creators = creatorsFor(ORDER, (id) => EP[id].creator);
+
 // ---- Files nav.js answers fetch() with
 const FILES = { '/project/goals/world.csv': csv, '/project/goals/world/plan.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"></svg>', '/project/goals/world/trees.csv': read(GOALS, 'world/trees.csv') };
 for (const f of readdirSync(path.join(GOALS, 'world/img/icons')).filter((f) => f.endsWith('.svg'))) FILES['/project/goals/world/img/icons/' + f] = read(GOALS, 'world/img/icons', f);
@@ -96,13 +105,14 @@ for (const id of ORDER) {
 }
 
 // ---- The site's modules, bundled: import.meta.url becomes a URL under BASE, so what they fetch comes from FILES
-const config = { base: BASE, site: SITE, tourSeconds: TOUR_SECONDS, order: ORDER, files: FILES, episodes: Object.fromEntries(ORDER.map((id) => { const { file, world, license, page, src, join, dir, before, mit, ...e } = EP[id]; return [id, e]; })) };
+const config = { base: BASE, site: SITE, tourSeconds: TOUR_SECONDS, order: ORDER, files: FILES, episodes: Object.fromEntries(ORDER.map((id) => { const { file, world, license, page, src, join, dir, before, mit, creator, ...e } = EP[id]; return [id, e]; })), creators };
 const goalsPlugin = {
   name: 'goals',
   setup(b) {
     b.onResolve({ filter: /^goals-config$/ }, () => ({ path: 'goals-config', namespace: 'goals-config' }));
     b.onLoad({ filter: /.*/, namespace: 'goals-config' }, () => ({ contents: 'export default ' + JSON.stringify(config), loader: 'js' }));
     b.onResolve({ filter: /^@goals\// }, (a) => ({ path: path.join(GOALS, a.path.slice(7)) }));
+    b.onResolve({ filter: /^ws-creators$/ }, () => ({ path: CREATORS_TS })); // the creators' logos and card, from WorldSeasons
     b.onLoad({ filter: /\.js$/ }, (a) => {
       if (!a.path.startsWith(GOALS + path.sep)) return undefined;
       const rel = path.relative(GOALS, a.path).split(path.sep).join('/');
@@ -155,7 +165,7 @@ const removeDiscarded = (id, html) => { // markup the scripts don't look up: the
 mkdirSync(UNMINIFIED, { recursive: true });
 const sceneCss = style(sharedCss);
 
-// ---- The pages (Heritage Grove, City Holiday Celebrations): its script is joined from its src/ as its tools/build.mjs joins
+// ---- The pages (Heritage Grove, Tech Square): its script is joined from its src/ as its tools/build.mjs joins
 // it, each .js file as it's written (what <dir>/patches.js is written against), after checking that, minified as there, it's
 // scene.html's own, so what's built is scene.html. Then the patches (script "html": in scene.html's markup), the CSS the scenes
 // share before its </head>, and minified again. A readable copy is written to unminified/<story>.html. Its notice (an MIT

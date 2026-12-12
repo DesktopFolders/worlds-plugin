@@ -45,7 +45,7 @@ plugin, in the world page's `#story=`, and in the Episodes tab. The order and ti
 | 4 | canopy | `jungle.html` (Emerald Canopy) | 12. Restoring Treecover |
 | 5 | meridian | `City.html` (Neon Meridian) | 20. High Speed Internet |
 | 6 | mars | `Mars.html` (Mars) | 21. More Livable Zones |
-| 7 | economy | `../cloudroot/project/goals/world/economy/scene.html` (City Holiday Celebrations), a page | 8. Vibrant Economies |
+| 7 | economy | `../cloudroot/project/goals/world/economy/scene.html` (Tech Square), a page | 8. Vibrant Economies |
 
 To add one: give its goal a story in `world.csv`, add it to `EPISODES` in `episodes.js`, and to `SOURCES` in build-goals.mjs.
 The goal's name comes from `world.csv`, and its folder name and color from `WORLD_ART` in `js/world-goals.js`. The build stops
@@ -118,6 +118,10 @@ pointer lock. A scene that changes those ids, classes or keys needs nav.js chang
 
 - **The Episodes tab** (first of Episodes, Interaction, Goals in the first icon's panel, `world/panels.js`): the five, each
   with its story's name and goal, "You're here", and "Tour all episodes". nav.js gives it `window.GoalsEpisodes`.
+- **The scenes' creators:** a scene's `SOURCES` entry names its `creator` (Senara for canopy, meridian and mars), and its logo
+  is on the right of its row in the Episodes tab; pressed, it opens the creator's card. The creators, their logos and the code
+  that shows them are WorldSeasons' (`../buzz/worldseasons/creators/creators.mjs` and `src/creators.ts`, or CloudRoot's
+  `buzz/` copy), shared with WorldSeasons Spring so both Episodes lists show the same logo.
 - **Ways between them:** the Episodes tab, the goals menu (a goal with a story says "Fly in", or "You're here", and links to
   `#story=`), "Visualize", the found things in cave and kelp, keys `[` `]` (previous and next), `P` (Episodes), `G` (Goals) and
   `T` (tour; not in cave, where T is its own tour of its viewpoints). `E` is up in every world, so it isn't used.

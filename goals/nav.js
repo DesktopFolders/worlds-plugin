@@ -20,6 +20,7 @@
    page in its goal's folder (world/conservation/canopy.js...), which opens that episode's page, and gives site: its origin. */
 import CONFIG from "goals-config";
 import { sceneWorld } from "./scene.js";
+import { creatorButton, showCreator } from "ws-creators";
 
 const { base, episodes, order, files, tourSeconds } = CONFIG;
 const boot = window.GOALS_BOOT || {}, site = boot.site || CONFIG.site; // where a goal without an episode opens
@@ -64,9 +65,9 @@ if (scene) { layer.id = "fullscreen"; body.append(layer); } else (document.getEl
 const make = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
 
 // The card that names the goal while the episode loads, and for a moment after
-const card = make("div", "gn-card gn-arrive", `<div class="gn-icon" aria-hidden="true">${icon(here)}</div><p class="gn-goal">${esc(goalLine(ep))}</p><h2>${esc(ep.title)}</h2>`
+const card = make("div", "gn-card gn-arrive", `<div class="gn-box"><div class="gn-icon" aria-hidden="true">${icon(here)}</div><p class="gn-goal">${esc(goalLine(ep))}</p><h2>${esc(ep.title)}</h2>`
   + `<p class="gn-from">Episode ${order.indexOf(here) + 1} of ${order.length}${episodes[boot.from] ? `, from ${esc(episodes[boot.from].title)}` : ""}</p>`
-  + `<p class="gn-keys"><b>[</b> <b>]</b> other episodes · <b>P</b> episodes · <b>G</b> goals${ep.ownTour ? "" : " · <b>T</b> tour"}</p>`);
+  + `<p class="gn-keys"><b>[</b> <b>]</b> other episodes · <b>P</b> episodes · <b>G</b> goals${ep.ownTour ? "" : " · <b>T</b> tour"}</p></div>`);
 card.setAttribute("role", "status");
 layer.append(card);
 requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove("gn-arrive"))); // from the last episode's color
@@ -84,6 +85,20 @@ window.GoalsEpisodes = {
   tour: { get on() { return touring; }, set(on) { tour(on); } },
   attach(p) { if (panels && scene) return; panels = p.panels; flight = p.flight || flight; addTools(); },
 };
+
+// ---- The scenes' creators (CONFIG.creators, from WorldSeasons' creators/creators.mjs): a logo on the right of each of their
+// episodes in the Episodes tab, as WorldSeasons Spring's lists show it, the same button (src/creators.ts); pressed, its card
+// opens over the episode. WorldSeasons Spring's build gives nav.js no creators: its bridge adds them there.
+if (CONFIG.creators) {
+  const { creators, by } = CONFIG.creators;
+  const logos = () => {
+    for (const b of document.querySelectorAll("#worldPanel ol.wp-episodes .wp-episode[data-story]")) {
+      const c = creators[by[b.dataset.story]];
+      if (c && !b.parentElement.querySelector(".wsc-logo-btn")) b.after(creatorButton(c, "wsc-small", document, (from) => showCreator(c, document.body, from)));
+    }
+  };
+  new MutationObserver(logos).observe(document.documentElement, { subtree: true, childList: true });
+}
 
 // ---- Going to another episode: an iris in its goal's color, then the plugin swaps the page
 let leaving = false;
@@ -175,7 +190,7 @@ function tour(on) {
 function arrive() {
   if (started) return;
   started = true; card.classList.add("gn-play");
-  setTimeout(() => card.classList.add("gn-gone"), 3800);
+  setTimeout(() => card.classList.add("gn-gone"), 1800);
   if (boot.tour) setTimeout(() => tour(true), 1200);
 }
 

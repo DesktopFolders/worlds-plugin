@@ -69,6 +69,7 @@ export default [
   // ---- its markup
   patch('<div id="menu">', '<div id="menu" hidden>',
     "no start menu: nav.js presses its Start once it's ready, and the menu opens from its icon or Esc", 'html'),
+  patch('<h1>City Holiday Celebrations</h1>', '<h1>Tech Square</h1>', "its menu's heading is the episode's name", 'html'),
   patch('<button id="start" class="main">Start</button>', '<button id="d" class="main">Start</button>', 'its start button is #d', 'html'),
   patch('<b>T</b><span>Guided tour</span>',
     '<b>T · C</b><span>Guided tour</span><b>F</b><span>Fly-through</span><b>[ ]</b><span>Other episodes</span><b>P · G</b><span>Episodes · goals</span>',
