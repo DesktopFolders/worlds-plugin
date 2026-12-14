@@ -1,5 +1,5 @@
 # Where the fly-through goes in City Holiday Celebrations, and what's on its floorplan (goals/scene.js). view is one of its
-# viewpoints (its keys 1–6), flown to and pinned where it is. Other rows are as world/README.md in CloudRoot explains.
+# viewpoints (its keys 1–7), flown to and pinned where it is. Other rows are as world/README.md in CloudRoot explains.
 name,short,view,says
 Across 5th Street,5th St,1,"Studio Square from across 5th Street, lit for the holidays"
 Into the afterglow,Afterglow,2,"5th Street into the last of the afterglow"
@@ -7,3 +7,4 @@ The great tree,Tree,3,"the great tree, with presents all around it"
 Centergy One lobby,Lobby,4,"the Centergy One lobby, where the battery courier works"
 Christmas Present,Present,5,"Christmas Present, on the corner of 5th Street"
 Three Spirits from above,Spirits,6,"the square from above: Past, Present and Yet to Come"
+Aerial,Aerial,7,"Studio Square from high above, lit for the holidays"

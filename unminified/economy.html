@@ -37,10 +37,10 @@ body:not(.ready) #menu .row,body:not(.ready) #menu .keys{opacity:.4;pointer-even
   <h1>City Holiday Celebrations</h1>
   <p>Tech Square on 5th Street, Midtown Atlanta, on a snowy winter night: A Christmas Carol as a festival of lights, kept by animal bots.</p>
   <div class="row"><button id="start" class="main">Start</button><button id="tourB">Tour (T)</button><button id="blizB">Blizzard (B)</button><button id="soundB">Sound: on</button><button id="statsB">Stats: off</button></div>
-  <div class="row"><button data-pose="1">1 Across 5th</button><button data-pose="2">2 Afterglow</button><button data-pose="3">3 Great tree</button><button data-pose="4">4 Lobby</button><button data-pose="5">5 Christmas Present</button><button data-pose="6">6 Three Spirits</button></div>
-  <div class="keys"><b>W A S D</b><span>Move (Shift for fast), Q / E down and up</span><b>Mouse</b><span>Look (click the view to capture the pointer)</span><b>1 to 6</b><span>Viewpoints</span><b>T</b><span>Guided tour</span><b>B</b><span>Blizzard: the tour again while two feet of snow fall</span><b>M · H · Esc</b><span>Mute · stats · this menu</span><b>Touch</b><span>One finger looks, two fingers move</span></div>
+  <div class="row"><button data-pose="1">1 Across 5th</button><button data-pose="2">2 Afterglow</button><button data-pose="3">3 Great tree</button><button data-pose="4">4 Lobby</button><button data-pose="5">5 Christmas Present</button><button data-pose="6">6 Three Spirits</button><button data-pose="7">7 Aerial</button></div>
+  <div class="keys"><b>W A S D</b><span>Move (Shift for fast), Q / E down and up</span><b>Mouse</b><span>Look (click the view to capture the pointer)</span><b>1 to 7</b><span>Viewpoints</span><b>T</b><span>Guided tour</span><b>B</b><span>Blizzard: the tour again while two feet of snow fall</span><b>M · H · Esc</b><span>Mute · stats · this menu</span><b>Touch</b><span>One finger looks, two fingers move</span></div>
 </div>
-<div id="tb"><button data-pose="1">1</button><button data-pose="2">2</button><button data-pose="3">3</button><button data-pose="4">4</button><button data-pose="5">5</button><button data-pose="6">6</button><button id="tbT">T</button><button id="tbB" title="Blizzard">❄</button><button id="tbM">☰</button></div>
+<div id="tb"><button data-pose="1">1</button><button data-pose="2">2</button><button data-pose="3">3</button><button data-pose="4">4</button><button data-pose="5">5</button><button data-pose="6">6</button><button data-pose="7">7</button><button id="tbT">T</button><button id="tbB" title="Blizzard">❄</button><button id="tbM">☰</button></div>
 <script>
 (()=>{// ---- 10-gpu.js ----
 // WebGPU renderer for City Holiday Celebrations.
@@ -1611,9 +1611,10 @@ const POSES = [
   { name: 'Across 5th Street', x: 8, y: 5.4, z: 44.8, yaw: -.12, pitch: -.1, fov: 1.1 },
   { name: 'Into the afterglow', x: 18.5, y: 1.9, z: 27.6, yaw: -PI / 2 + .02, pitch: .045, fov: 1.0 },
   { name: 'The great tree', x: 6.6, y: 1.6, z: 19.6, yaw: -.25, pitch: .2, fov: 1.15 },
-  { name: 'Centergy One lobby', x: -12.4, y: 1.7, z: -30, yaw: 1.5, pitch: -.02, fov: 1.15 },
+  { name: 'Centergy One lobby', x: -9.6, y: 1.75, z: -26.2, yaw: .97, pitch: -.02, fov: 1.15 }, // in its southwest corner, past the desk to the elevators and the tree
   { name: 'Christmas Present', x: 4, y: 1.75, z: 46.2, yaw: PI + .35, pitch: -.02, fov: 1.05 },
   { name: 'Three Spirits from above', x: 62, y: 52, z: 38, yaw: -1.13, pitch: -.6, fov: 1.05 },
+  { name: 'Aerial', x: 0, y: 140, z: 70, yaw: .055, pitch: -1.095, fov: 1 }, // high over the square, nearly straight down
 ];
 // The tour: keys of time, position, and either a yaw and pitch or a point to look at. It sweeps in over 5th Street,
 // slows as it nears the great tree, goes round it just outside the lowest boughs (they droop to about 1 m at 4.6 m out)
@@ -1768,7 +1769,7 @@ function wireInput(cv) {
   addEventListener('keydown', e => {
     if (e.code === 'Escape') { if (!document.pointerLockElement) { if (S.menu && S.started) hideMenu(); else showMenu(); } return; }
     if (e.repeat) return; S.keys.add(e.code);
-    if (/^Digit[1-6]$/.test(e.code)) { setPose(+e.code[5] - 1); S.tour = -1; if (S.menu) hideMenu(); }
+    if (/^Digit[1-7]$/.test(e.code)) { setPose(+e.code[5] - 1); S.tour = -1; if (S.menu) hideMenu(); }
     else if (e.code === 'KeyT') toggleTour();
     else if (e.code === 'KeyB') startBlizzard();
     else if (e.code === 'KeyM') setSound(!AU.on);

@@ -262,12 +262,14 @@ if (scene) {
   } });
 
   // ---- The scene's start, without its intro screen
-  let pressed = false;
+  let pressed = false, wasCine = false;
   const changed = () => {
     if (!pressed && has("m") && !has("e")) { pressed = true; document.getElementById("d")?.click(); }
     if (has("on")) arrive();
     layer.classList.toggle("gn-cine", has("cine"));
     if (has("cine") && flight?.on) flight.stop(); // the scene's cinematic mode has the camera
+    if (has("cine") && !wasCine && flight?.still) flight.setStill(false); // a tour started (a key, its menu's buttons): motion goes on
+    wasCine = has("cine");
   };
   new MutationObserver(changed).observe(body, { attributes: true, attributeFilter: ["class"] });
   changed();

@@ -174,9 +174,12 @@ export function sceneWorld({ here, ep, layer, base, files, say, press, ready }) 
   // A viewpoint as a hotspot: flown to, looking where it looks, and pinned where it is
   function fromPose(s) {
     const p = h.poses[s.view - 1], d = [p[3] - p[0], p[4] - p[1], p[5] - p[2]], l = hypot(...d) || 1;
-    let t = 1; while (t < 30 && field(p[0] + d[0] / l * t, p[1] + d[1] / l * t, p[2] + d[2] / l * t) > .5) t += 1;
-    const at = [p[0] + d[0] / l * t * .9, p[1] + d[1] / l * t * .9, p[2] + d[2] / l * t * .9];
-    return { kind: "to", says: s.says || `the scene's viewpoint ${s.view % 10} (key ${s.view % 10})`, distance: clamp(t * .8, 6, 24), range: 80, ...s, at, look: at, pin: s.pin || [p[0], p[2]] };
+    const f = (t) => field(p[0] + d[0] / l * t, p[1] + d[1] / l * t, p[2] + d[2] / l * t);
+    let t0 = 1; while (t0 < 300 && f(t0) < 0) t0 += 1; // one above the field's bounds (an aerial view) looks in from there
+    let t = t0; while (t < t0 + 29 && f(t) > .5) t += 1;
+    const k = t0 + (t - t0) * .9 - .1 * (t0 === 1); // nine tenths of the way to what it looks at (from where it's in bounds)
+    const at = [p[0] + d[0] / l * k, p[1] + d[1] / l * k, p[2] + d[2] / l * k];
+    return { kind: "to", says: s.says || `the scene's viewpoint ${s.view % 10} (key ${s.view % 10})`, distance: clamp((t - t0 + 1) * .8, 6, 24), range: 80, ...s, at, look: at, pin: s.pin || [p[0], p[2]] };
   }
 
   // Where something added fits: on the ground, or in the open (its kind's keep), near a place on the floorplan or else in view

@@ -94,8 +94,8 @@ export default [
     "its buildings' boxes, for its density"),
 
   // ---- its page (60-app.js)
-  patch('function startTour(u0 = 0) {\n', 'function startTour(u0 = 0) {\n  window.GoalsEpisodes?.flight?.stop(); // the tour takes the camera from the fly-through\n',
-    'its tour stops the fly-through'),
+  patch('function startTour(u0 = 0) {\n', 'function startTour(u0 = 0) {\n  const fl = window.GoalsEpisodes?.flight; fl?.stop(); fl?.setStill(false); // the tour takes the camera from the fly-through, and motion goes on\n',
+    'its tour (T, the Tour and Blizzard buttons, B) stops the fly-through, and lets motion go on after a double-click stopped it'),
   patch('async function main() {', SYNC + 'async function main() {', "its state as body's classes"),
   patch("GPU = await makeRenderer(cv, msg); if (!GPU) { $('menu').hidden = true; return; }",
     "GPU = await makeRenderer(cv, msg); if (!GPU) { $('menu').hidden = true; document.body.classList.add('e'); return; }",
