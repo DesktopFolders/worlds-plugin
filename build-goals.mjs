@@ -237,13 +237,17 @@ for (const id of ORDER.filter((id) => EP[id].file)) {
     }
     console.log(`${id}: ${patches.length} patch(es)`);
   }
-  // 3. The page's other changes: the CSS before its own </head>, and the new keys in its key list (#k)
+  // 3. The page's other changes: the CSS before its own </head>, and the new keys in its key list (#k): the controls every
+  // world shares (world/controls.js, scene.js) and the episodes'
   const head = chunks[0].indexOf('</head>');
   if (head < 0) throw new Error(id + ': </head> not found before the scripts');
   chunks[0] = chunks[0].slice(0, head) + sceneCss + chunks[0].slice(head);
   const keyList = /(<div id=k>[^]*?)(<\/p>\s*<\/div>)/;
   once(chunks[0], keyList, id + ' key list');
-  chunks[0] = chunks[0].replace(keyList, `$1${EP[id].flyKey ? '<i><b>F</b></i>Fly-through ' : ''}<i><b>[</b><b>]</b></i>Other episodes <i><b>P</b></i>Episodes <i><b>G</b></i>Goals <i><b>T</b></i>Tour $2`);
+  chunks[0] = chunks[0].replace(keyList, `$1<i><b>←</b><b>↑</b><b>↓</b><b>→</b></i>As W A S D <i><b>Double-click</b></i>Stop all motion and sound <i><b>Shift</b></i>Faster tour and fly-through ${EP[id].flyKey ? '<i><b>F</b></i>Fly-through ' : ''}<i><b>[</b><b>]</b></i>Other episodes <i><b>P</b></i>Episodes <i><b>G</b></i>Goals <i><b>Shift</b><b>T</b></i>Tour all episodes $2`);
+  // its cinematic mode is T, as every scene's tour is (nav.js presses its own C for it, which still works)
+  once(chunks[0], /<i><b>C<\/b><\/i>Cinematic mode/, id + ' cinematic key');
+  chunks[0] = chunks[0].replace('<i><b>C</b></i>Cinematic mode', '<i><b>T</b></i>Cinematic tour');
   // 4. The ring page: NAME = `<!doctype ...` inside one of the scripts
   let ring = null;
   for (let k = 0; k < scripts.length; k++) {

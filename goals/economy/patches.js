@@ -31,7 +31,7 @@ const MENU_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 
 // Its insides, once it runs: its camera cam ({ x, y, z, yaw, pitch, fov }, no velocity), its viewpoints POSES (each looks at a
 // point 10 m ahead), and U, the view and projection and the eye, which the render patch fills. Its guided tour (T, and C here)
-// stands in for a scene's cinematic mode.
+// stands in for a scene's cinematic mode (T, which nav.js and scene.js press for it: ownTour).
 const READY = `const TAN0 = Math.tan(1.1 / 2);
   window.SceneHook.ready({ F: cam, X: 'x', Y: 'y', Z: 'z', YAW: 'yaw', PITCH: 'pitch', V: [],
     poses: POSES.map((p) => [p.x, p.y, p.z, p.x + sin(p.yaw) * cos(p.pitch) * 10, p.y + sin(p.pitch) * 10, p.z - cos(p.yaw) * cos(p.pitch) * 10]),
@@ -72,9 +72,13 @@ export default [
   patch('<h1>City Holiday Celebrations</h1>', '<h1>Studio Square</h1>', "its menu's heading is the episode's name", 'html'),
   patch('<p>Tech Square on 5th Street,', '<p>Studio Square on 5th Street,', "and its first line names it too", 'html'),
   patch('<button id="start" class="main">Start</button>', '<button id="d" class="main">Start</button>', 'its start button is #d', 'html'),
+  patch('<b>W A S D</b>', '<b>W A S D · arrows</b>', 'the arrow keys move too (world/controls.js, in every scene)', 'html'),
+  patch('<b>Mouse</b><span>Look (click the view to capture the pointer)</span>',
+    '<b>Mouse</b><span>Drag to look, or click for mouse look. While flying, click where to go</span><b>Double-click</b><span>Stop all motion and sound, and again to go on</span>',
+    'the mouse as in every scene (goals/scene.js), and a double-click stops all motion (world/controls.js)', 'html'),
   patch('<b>T</b><span>Guided tour</span>',
-    '<b>T · C</b><span>Guided tour</span><b>F</b><span>Fly-through</span><b>[ ]</b><span>Other episodes</span><b>P · G</b><span>Episodes · goals</span>',
-    "C is its tour too (a scene's cinematic mode), and the episodes' keys", 'html'),
+    '<b>T</b><span>Guided tour: click or drag to take over, flying. Hold Shift for faster</span><b>F</b><span>Fly-through</span><b>[ ]</b><span>Other episodes</span><b>P · G</b><span>Episodes · goals</span><b>Shift T</b><span>Tour all episodes</span>',
+    "the tour hands the camera to the fly-through (goals/scene.js), and the episodes' keys", 'html'),
 
   // ---- its renderer (10-gpu.js): what's added is drawn in its main pass, with its view and projection and the eye
   patch('  const vp = new Float32Array(16);', '  const vp = new Float32Array(16), SCENE_U = new Float32Array(36);',
@@ -105,8 +109,6 @@ export default [
   patch('    if (e.repeat) return; S.keys.add(e.code);',
     "    if (e.repeat || e.target?.closest?.('input, select, textarea, [contenteditable]')) return; S.keys.add(e.code);",
     "typing in the panel's fields isn't its keys"),
-  patch("    else if (e.code === 'KeyT') toggleTour();", "    else if (e.code === 'KeyT' || e.code === 'KeyC') toggleTour();",
-    "C turns its tour on or off too (a scene's cinematic mode, which scene.js and nav.js press)"),
   patch("  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && S.started && !S.frozen && !S.menuNoShow) showMenu(); S.menuNoShow = false; });\n",
     '', "leaving mouse look doesn't open the menu: the view is dragged instead, as in the scenes"),
   patch("  addEventListener('mousemove', e => { if (document.pointerLockElement === cv || (S.drag && !S.menu)) look(e.movementX, e.movementY); });",

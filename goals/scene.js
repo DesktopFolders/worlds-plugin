@@ -1,5 +1,7 @@
 /* What the three scenes (canopy, meridian, mars) get that cave and kelp have: the fly-through and its controls (world/flythru.js),
-   the mouse as there (drag to look, a click for mouse look, the wheel or two fingers to zoom in it), the floorplan with the
+   the mouse as there (drag to look, a click for mouse look, the wheel or two fingers to zoom in it), a double-click to stop
+   all motion (world/controls.js stillClock: the scene's clock stands, and another double-click lets it go), its tour or
+   cinematic mode handing the camera to the fly-through, where it is, when the view is clicked or dragged, the floorplan with the
    hotspots on it, and things to add (world/assets.js, scene-assets.js), drawn in the scene's own pass, with trees and
    whatever else is asked for as solids that move (world/added.js, world/trees.csv), looked over and refined on the developer's
    computer from pictures of them taken here (portrait).
@@ -18,12 +20,15 @@ import { worldPanels } from "@goals/world/panels.js";
 import { worldAssets, worldTools } from "@goals/world/assets.js";
 import { addedShapes, shapeLayer, shapeTool, portraitOf } from "@goals/world/added.js";
 import { meshOf, DRAWINGS } from "./scene-assets.js";
+import { stillClock, fast, FAST } from "@goals/world/controls.js";
 
 const { sin, cos, abs, min, max, hypot, random, atan2, sqrt, floor, ceil } = Math;
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 const STEP = 1.5; // the field's cells, in meters
 
 export function sceneWorld({ here, ep, layer, base, files, say, press, ready }) {
+  const TOUR_KEY = ep.ownTour ? "KeyT" : "KeyC"; // its own tour's key (its cinematic mode's C in canopy, meridian and mars)
+  const clock = stillClock(); // the page's clock, which a double-click holds, and Shift speeds up during a tour
   let h = null, flight = null, B = null, assetsNow = null, flat = null, posing = null, grab = null;
   const hook = window.SceneHook = { sdp: null, step: () => false, draw: () => {}, ready: (insides) => { h = insides; B = h.bounds; begin().catch((e) => console.error("Goals scene", e)); } };
 
@@ -84,6 +89,16 @@ export function sceneWorld({ here, ep, layer, base, files, say, press, ready }) 
   const still = () => { for (const i of h.V) h.F[i] = 0; };
   const look = (p, at) => { h.look(p[0], p[1], p[2], at[0], at[1], at[2]); still(); };
   const pose = (i) => { const p = h.poses[i]; if (p) { h.look(...p); still(); } };
+  // The scene's tour (its cinematic mode) ends with the camera where it is: a scene that puts it back where it was before
+  // (as canopy, meridian and mars do) has it put here again, and one that takes the pointer for mouse look as it ends (as
+  // they do too) doesn't, since what ended it (a click, a drag, a key) is the fly-through's or walking
+  const endTour = () => {
+    if (!h.cine()) return;
+    const keep = [cam.x, cam.y, cam.z, cam.yaw, cam.pitch], E = Element.prototype, lock = E.requestPointerLock;
+    E.requestPointerLock = () => Promise.resolve();
+    try { press(TOUR_KEY); } finally { E.requestPointerLock = lock; }
+    [cam.x, cam.y, cam.z, cam.yaw, cam.pitch] = keep; still();
+  };
 
   async function begin() {
     await makeField();
@@ -100,8 +115,9 @@ export function sceneWorld({ here, ep, layer, base, files, say, press, ready }) 
     flight = flyThru({
       fullscreen: layer, cam, field, sample,
       escape: () => { flight.stop(); takeOff(); },
-      changed: (on) => { if (on) { if (h.cine()) press("KeyC"); h.walk?.(false); still(); } },
+      changed: (on) => { if (on) { endTour(); h.walk?.(false); still(); } },
       sees: (s) => { if (s.says) say(s.says[0].toUpperCase() + s.says.slice(1)); },
+      rest: clock.rest, // a double-click (click() below), or the button beside the play button: everything stops
       leap: (p, at, s) => { if (s.view) pose(s.view - 1); else look(p, at); flight.hold(); if (s.says) say(s.says[0].toUpperCase() + s.says.slice(1)); },
       // its sound button (M), with the level on its slider
       sound: h.sound && {
@@ -150,7 +166,7 @@ export function sceneWorld({ here, ep, layer, base, files, say, press, ready }) 
   }
   async function portrait(a) {
     const was = flight.on, keep = [cam.x, cam.y, cam.z, cam.yaw, cam.pitch];
-    flight.stop(); if (h.cine()) press("KeyC");
+    flight.stop(); if (h.cine()) press(TOUR_KEY);
     try { posing = { zoom: 1 }; return await portraitOf(a, { flat, field, sheet }); }
     finally { posing = null; [cam.x, cam.y, cam.z, cam.yaw, cam.pitch] = keep; still(); if (was) flight.start(); }
   }
@@ -225,6 +241,7 @@ struct O { @builtin(position) p: vec4f, @location(0) n: vec3f, @location(1) k: v
   return vec4f(mix(c, u.fog.rgb, f), 1.);
 }`;
   hook.draw = (pass) => {
+    clock.rate = h && fast() && h.cine() ? FAST : 1; // Shift held: its tour (and all that moves in it) goes faster
     if (grab) { const g = grab; grab = null; queueMicrotask(g); } // once the scene's frame is sent
     if (!h || !(count || flat?.count)) return;
     for (let i = 0; i < 16; i++) U[i] = h.U[i];
@@ -253,7 +270,9 @@ struct O { @builtin(position) p: vec4f, @location(0) n: vec3f, @location(1) k: v
   function mouse() {
     const cv = h.canvas; let drag = false, moved = 0, px = 0, py = 0, was = false;
     const lock = () => { if (document.pointerLockElement === cv) document.exitPointerLock(); else try { cv.requestPointerLock()?.catch?.(() => {}); } catch { /* not allowed here */ } };
-    const click = () => { if (h.cine()) press("KeyC"); else flight.click(lock); };
+    // During its tour, the view clicked or dragged is the fly-through's from there, as in kelp: a click is where it goes
+    const takeOver = () => { if (h.cine() && !flight.on) flight.start(); };
+    const click = () => flight.click(lock, takeOver); // not a double-click's: that stops all motion, its tour's too, where it is
     addEventListener("pointerdown", (e) => {
       if (e.target !== cv || e.pointerType === "touch" || e.button) return;
       was = document.pointerLockElement === cv; if (was) return;
@@ -263,6 +282,7 @@ struct O { @builtin(position) p: vec4f, @location(0) n: vec3f, @location(1) k: v
       if (document.pointerLockElement === cv) { if (e.movementX || e.movementY) flight.hold(); return; }
       if (!drag) return;
       const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; moved += abs(dx) + abs(dy);
+      if (moved > 4) takeOver();
       cam.yaw -= dx * .0032; cam.pitch = clamp(cam.pitch + dy * .0032, -1.5, 1.5); flight.hold();
     }, true);
     addEventListener("pointerup", (e) => {
@@ -277,7 +297,10 @@ struct O { @builtin(position) p: vec4f, @location(0) n: vec3f, @location(1) k: v
     addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.target?.closest?.("input, select, textarea, [contenteditable], #flyThru, #worldPanel")) return;
       if (e.code === "KeyM") setTimeout(flight.showSound); // the scene's own key for its sound: the button follows it
-      if (MOVE.has(e.code) || /^Digit\d$/.test(e.code)) { if (flight.on) flight.stop(); }
+      if (MOVE.has(e.code) || /^Digit\d$/.test(e.code)) {
+        if (flight.on) flight.stop();
+        if (MOVE.has(e.code)) { if (flight.still) flight.setStill(false); endTour(); } // moving lets motion go on, and takes the camera from its tour, where it is
+      }
       else if (e.code === "KeyF" && ep.flyKey && !e.repeat && !h.menu()) { if (flight.on) flight.stop(); else flight.start(); flight.openPanel(); }
     }, true);
   }

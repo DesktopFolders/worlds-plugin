@@ -4,6 +4,7 @@
    In every episode:
    - window.GoalsEpisodes, which world/panels.js's Episodes tab uses: the five episodes, which one this is, going to another
      (an iris in its goal's color), and the tour of them all. The panel hands itself over through its attach().
+   - The controls they all share (world/controls.js): the arrow keys as W, A, S and D.
    - Ways between them: the Episodes tab, the goals' squares (those with a story say "Fly in"), "Visualize", [ and ] keys, the
      tour, and the goals_travel and goals_tour tools for agents.
    - A card that names the episode's goal while it loads, the goals' files (world.csv, the icons, the worlds' .csv files) from
@@ -21,6 +22,10 @@
 import CONFIG from "goals-config";
 import { sceneWorld } from "./scene.js";
 import { creatorButton, showCreator } from "ws-creators";
+import { arrowKeys, stillClock } from "@goals/world/controls.js";
+
+arrowKeys(); // in every episode, the arrow keys move as W, A, S and D do (world/controls.js)
+stillClock(); // and the scene's frames are timed by the clock "Stop all motion" holds, from its first
 
 const { base, episodes, order, files, tourSeconds } = CONFIG;
 const boot = window.GOALS_BOOT || {}, site = boot.site || CONFIG.site; // where a goal without an episode opens
@@ -53,6 +58,9 @@ if (outer) addEventListener("pagehide", () => { try { outer.pageTools = outer.pa
 
 // ---- A scene's keys, and its state from body's classes (l loading, m menu, g playing, on started, cine cinematic)
 const body = document.body, has = (c) => body.classList.contains(c);
+// The scene's own tour: T where that's its own key (ownTour: economy, biodiversity), else its cinematic mode's C (canopy,
+// meridian, mars, where T is pressed for them, so T is a scene's tour in every scene)
+const TOUR_KEY = ep.ownTour ? "KeyT" : "KeyC";
 function press(code) { for (const type of ["keydown", "keyup"]) window.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true })); }
 const resume = () => { if (has("on") && has("m")) document.getElementById("d")?.click(); }; // out of the pause menu
 
@@ -67,7 +75,7 @@ const make = (tag, cls, html) => { const n = document.createElement(tag); if (cl
 // The card that names the goal while the episode loads, and for a moment after
 const card = make("div", "gn-card gn-arrive", `<div class="gn-box"><div class="gn-icon" aria-hidden="true">${icon(here)}</div><p class="gn-goal">${esc(goalLine(ep))}</p><h2>${esc(ep.title)}</h2>`
   + `<p class="gn-from">Episode ${order.indexOf(here) + 1} of ${order.length}${episodes[boot.from] ? `, from ${esc(episodes[boot.from].title)}` : ""}</p>`
-  + `<p class="gn-keys"><b>[</b> <b>]</b> other episodes · <b>P</b> episodes · <b>G</b> goals${ep.ownTour ? "" : " · <b>T</b> tour"}</p></div>`);
+  + `<p class="gn-keys"><b>[</b> <b>]</b> other episodes · <b>P</b> episodes · <b>G</b> goals · <b>T</b> tour · <b>Shift T</b> all episodes</p></div>`);
 card.setAttribute("role", "status");
 layer.append(card);
 requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove("gn-arrive"))); // from the last episode's color
@@ -167,7 +175,7 @@ const flying = () => (flight ? flight.on : has("cine"));
 function fly(on) {
   if (scene) resume();
   if (flight) on ? flight.start() : flight.stop();
-  else if (scene && has("cine") !== on) press("KeyC"); // before the scene's fly-through is ready
+  else if (scene && has("cine") !== on) press(TOUR_KEY); // before the scene's fly-through is ready
 }
 function tour(on) {
   if (on && !started) { boot.tour = true; return; } // once the episode has started
@@ -194,16 +202,22 @@ function arrive() {
   if (boot.tour) setTimeout(() => tour(true), 1200);
 }
 
-// ---- Keys: [ and ] other episodes, P episodes, G goals, T tour (not in cave, where T is its own tour of its viewpoints)
+// ---- Keys: [ and ] other episodes, P episodes, G goals, T the episode's own tour (a scene's cinematic mode, kelp's
+// fly-through; the scene's own key where it has one: economy, biodiversity, cave), and Shift T the tour of all episodes,
+// which the scene doesn't see. Ahead of the scene's own keys.
 const typing = (t) => t?.closest?.("input, select, textarea, [contenteditable]");
 addEventListener("keydown", (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return;
+  // Stopped (a double-click): a tour's key (T, or B, Studio Square's Blizzard) lets motion go on and starts the tour anew,
+  // ending one that was stopped part way, which the key would otherwise turn off
+  if ((e.code === "KeyT" || e.code === "KeyB") && flight?.still) { flight.setStill(false); if (scene && has("cine")) press(TOUR_KEY); }
   const tab = (t) => { if (!panels) return; if (panels.open === "commands" && panels.tab === t) panels.hide(); else panels.show("commands", t); };
   if (e.code === "BracketLeft" || e.code === "BracketRight") travel(next(here, e.code === "BracketLeft" ? -1 : 1));
   else if (e.code === "KeyG") tab("goals");
   else if (e.code === "KeyP") tab("episodes");
-  else if (e.code === "KeyT" && !ep.ownTour) tour(!touring);
-});
+  else if (e.code === "KeyT" && e.shiftKey) { e.stopImmediatePropagation(); tour(!touring); }
+  else if (e.code === "KeyT" && !ep.ownTour) { if (scene) press("KeyC"); else if (flight) flight.on ? flight.stop() : flight.start(); }
+}, true);
 layer.addEventListener("keydown", (e) => { if (typing(e.target) || /^(Space|Enter|NumpadEnter|Tab|Arrow)/.test(e.code)) e.stopPropagation(); });
 
 // ---- Commands, in the Interaction tab, and for agents
@@ -238,7 +252,7 @@ if (scene) {
     panels.tool({
       name: here + "_cinematic", description: `Turn ${ep.title}'s cinematic mode on or off: the camera follows the scene's own shots.`,
       inputSchema: { type: "object", properties: { on: { type: "boolean" } }, required: ["on"] },
-      execute: ({ on }) => { if (touring) tour(false); flight.stop(); resume(); if (has("cine") !== !!on) press("KeyC"); return on ? "Cinematic mode" : "Cinematic mode off"; },
+      execute: ({ on }) => { if (touring) tour(false); flight.stop(); resume(); if (has("cine") !== !!on) press(TOUR_KEY); return on ? "Cinematic mode" : "Cinematic mode off"; },
     }, "Cinematic mode");
     panels.tool({ name: here + "_music", description: `Turn ${ep.title}'s music on or off (N).`, inputSchema: { type: "object", properties: {} }, execute: () => { press("KeyN"); return "Music switched"; } }, "Music on or off");
     panels.tool({ name: here + "_sound", description: `Turn all of ${ep.title}'s sound on or off (M).`, inputSchema: { type: "object", properties: {} }, execute: () => { press("KeyM"); return "Sound switched"; } }, "All sound on or off");

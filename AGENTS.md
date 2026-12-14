@@ -81,8 +81,8 @@ its place, `title` and `goal`'s number (its goal has no story in `world.csv`).
    `buzz/worldseasons/grove/`, which WorldSeasons Spring (build-world.mjs there) uses too. A patch with script `"html"` is found
    in its markup. Its hotspots, assets and floorplan are in `dir` too. They do what a scene's do (below), and also hide its start
    menu: nav.js presses its Start (`#d`) once it's ready (`body.m`, added only then), and its menu opens from a fourth icon after
-   the panel's, or Esc. Its own drag to look is taken out (scene.js's would turn it twice), and its tour is also C, a scene's
-   cinematic mode (`ownTour`: T stays its tour).
+   the panel's, or Esc. Its own drag to look is taken out (scene.js's would turn it twice), and its tour (T, its own key:
+   `ownTour`) is what nav.js and scene.js press for a scene's cinematic mode.
 4. The CSS the scenes share goes before its `</head>`, and it's minified again. Its notice stays at the top (`mit`: an MIT
    License, which the build checks for).
 
@@ -112,7 +112,7 @@ episode's console in the preview, `await fetch("http://localhost:8766/" + GOALS_
 GoalsEpisodes.floorplan() })`. `SOURCES` gives each scene its floorplan's two heights (`plan`), the light for what's added
 (`light`), and whether F starts the fly-through (`flyKey`; canopy's F is its own walk or fly).
 
-The scene's keys are pressed by dispatching `KeyboardEvent`s (viewpoints are Digit1–Digit0, cinematic mode is KeyC), and its
+The scene's keys are pressed by dispatching `KeyboardEvent`s (viewpoints are Digit1–Digit0, its tour or cinematic mode is KeyT where that's its own key, `ownTour`, and otherwise its own KeyC, which nav.js presses for T), and its
 state is read from `body`'s classes: `l` loading, `m` menu, `g` playing, `on` started, `cine` cinematic, `e` error, `p`
 pointer lock. A scene that changes those ids, classes or keys needs nav.js changed too.
 
@@ -126,7 +126,8 @@ pointer lock. A scene that changes those ids, classes or keys needs nav.js chang
   `buzz/` copy), shared with WorldSeasons Spring so both Episodes lists show the same logo.
 - **Ways between them:** the Episodes tab, the goals menu (a goal with a story says "Fly in", or "You're here", and links to
   `#story=`), "Visualize", the found things in cave and kelp, keys `[` `]` (previous and next), `P` (Episodes), `G` (Goals) and
-  `T` (tour; not in cave, where T is its own tour of its viewpoints). `E` is up in every world, so it isn't used.
+  `T` (the episode's own tour in every one: a scene's cinematic mode, kelp's fly-through, cave's tour of its viewpoints)
+  and `Shift T` (the tour of all episodes, which the scene doesn't see). `E` is up in every world, so it isn't used.
 - **The tour:** each episode for 60 seconds (`TOUR_SECONDS`) with the camera flying by itself (a scene's cinematic mode, a
   world's fly-through), then the next. Taking over the camera stops it.
 - Going to another episode opens an iris in its goal's color from what was clicked, and a card names the next one while it
@@ -135,6 +136,16 @@ pointer lock. A scene that changes those ids, classes or keys needs nav.js chang
   cave and kelp have (`goals/scene.js`): the fly-through and its controls in the lower right, the mouse as there (drag to
   look, a click for mouse look, the wheel to zoom in it), the hotspots on the floorplan, and assets to add. Its commands are
   tools too (`<story>_viewpoint`, `_cinematic`, `_music`, `_sound`, and `_fly_to`, `_flight`, `_add_asset`...).
+- **The controls every world shares**, from one file, `world/controls.js` (`world/controls.md` lists them for visitors,
+  below the scenes on the world page): the arrow keys as W A S D (`arrowKeys()`, which nav.js calls in every episode and
+  `aquatic/flight.js` on its own page), and in a scene "Stop all motion", from a double-click or the button beside the
+  fly-through's play button (`stillClock()`, given to the fly-through by scene.js): it holds the time each
+  `requestAnimationFrame` callback gets, so whatever the scene moves by it stops, with no patch to the scene. Cave and kelp
+  have their own. The world's sound stops with it, in every world, through the fly-through's sound button (flythru.js
+  `hush`). Holding Shift (`fast()`) speeds up the fly-through, and a scene's tour, cinematic mode or Blizzard, by running
+  that clock at `FAST` while it's on (scene.js, from `hook.draw`), and cave's own tour. A click or drag during a scene's tour or cinematic mode hands the camera to the fly-through where it is
+  (scene.js `takeOver`), and a move key ends the tour there, without the pointer lock or jump back the scene's own exit has.
+  A new scene from the builder (`../cloudroot/project/builder/`, its "Shared controls") is asked to fit these.
 - Tools in every episode: `goals_travel` and `goals_tour`, listed under Interaction and given to the browser's agent through
   WebMCP where there is one.
 - Things added by describing them (`<story>_add`, `world/added.js`, whose format is `world/ADDED.md`): solids moved by
@@ -184,5 +195,4 @@ The copy is a 1.8 MB generated file in the `project` repo, and the scenes' pages
 
 ### Not done yet
 
-In the three scenes: the "Stop all motion" button and double-click (the scenes have no pause for everything that moves), and
-assets that move. Paths for the fly-through (`through` hotspots) aren't written yet.
+In the scenes: assets that move. Paths for the fly-through (`through` hotspots) aren't written yet.
