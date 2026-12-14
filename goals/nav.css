@@ -62,3 +62,6 @@ body.on.m .gn-card { opacity: 0; transition: opacity .2s; }
 #worldPanel .wp-episodes li:has(> .wsc-logo-btn) > .wp-episode { padding-right: 94px; }
 #worldPanel .wp-episodes li > .wsc-logo-btn { position: absolute; right: 10px; top: 50%; translate: 0 -50%; }
 #worldPanel .wp-episodes li > .wsc-logo-btn:hover { transform: none; }
+/* the scene's creator at the top of its menu (canopy, meridian, mars: nav.js), its logo as large as its Resume is wide */
+#g > .wsc-menu { margin-bottom: .3em; border-radius: 10px; }
+#g > .wsc-menu img { height: 64px; }

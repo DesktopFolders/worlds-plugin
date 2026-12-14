@@ -106,6 +106,9 @@ if (CONFIG.creators) {
     }
   };
   new MutationObserver(logos).observe(document.documentElement, { subtree: true, childList: true });
+  // and at the top of its scene's menu (#g, its Resume and cinematic mode, in canopy, meridian and mars), where its title was
+  const c = creators[by[here]], g = document.getElementById("g");
+  if (c && g) g.prepend(creatorButton(c, "wsc-menu", document, (from) => showCreator(c, document.body, from)));
 }
 
 // ---- Going to another episode: an iris in its goal's color, then the plugin swaps the page
@@ -243,6 +246,7 @@ if (scene) {
   // ---- The fly-through, the mouse, hotspots, floorplan and assets (scene.js), once the scene runs
   sceneWorld({ here, ep, layer, base, files, say, press, ready: (w) => {
     flight = w.flight; panels = w.panels; addTools();
+    sceneMenu();
     const view = (i) => { if (!(i >= 0 && i < w.hotspots.filter((s) => s.view).length)) return false; if (touring) tour(false); flight.stop(); resume(); w.pose(i); return true; };
     panels.tool({
       name: here + "_viewpoint", description: `Go to one of ${ep.title}'s viewpoints (its keys 1–9 and 0).`,
@@ -260,6 +264,31 @@ if (scene) {
     if (has("cine")) layer.classList.add("gn-cine");
     if (touring) fly(true); // a tour that began in the scene's cinematic mode goes on in the fly-through
   } });
+
+  // ---- The scene's own menu (pause, cinematic mode, detail and its keys: canopy, meridian and mars, whose ≡ is #o), from an
+  // icon after the panel's, as Heritage Grove's and Studio Square's (their patches') and cave's water icon: it opens the menu,
+  // and closes it again. Its ≡, in the upper right, would be under the page's own column there.
+  function sceneMenu() {
+    const own = document.getElementById("o"); if (!own || !panels?.icons) return;
+    own.style.display = "none";
+    const b = document.createElement("button"); b.type = "button"; b.id = "scene-menu"; b.className = "world-icon";
+    b.title = "Menu: cinematic mode, detail and keys (Esc)"; b.setAttribute("aria-label", b.title);
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
+    b.addEventListener("click", () => {
+      if (has("m")) { noLock(() => document.getElementById("d")?.click()); return; } // its Resume, without mouse look
+      if (touring) tour(false);
+      panels.hide?.(); flight?.stop(); own.click();
+    });
+    const sync = () => b.setAttribute("aria-expanded", String(has("m")));
+    new MutationObserver(sync).observe(body, { attributes: true, attributeFilter: ["class"] }); sync();
+    panels.icons.append(b);
+  }
+  // A scene's button pressed for the visitor without its pointer lock (mouse look), which its Resume asks for
+  function noLock(f) {
+    const P = Element.prototype, lock = P.requestPointerLock;
+    P.requestPointerLock = function () { return Promise.resolve(); };
+    try { f(); } finally { P.requestPointerLock = lock; }
+  }
 
   // ---- The scene's start, without its intro screen
   let pressed = false, wasCine = false;

@@ -132,7 +132,9 @@ pointer lock. A scene that changes those ids, classes or keys needs nav.js chang
   world's fly-through), then the next. Taking over the camera stops it.
 - Going to another episode opens an iris in its goal's color from what was clicked, and a card names the next one while it
   loads.
-- In the three scenes, which have no panel of their own: no intro screen (once loaded, its start button is pressed), and what
+- In the three scenes, which have no panel of their own: no intro screen (once loaded, its start button is pressed), their menu
+  (`#m`) from an icon after the panel's (`#scene-menu`, as Heritage Grove's and Studio Square's are their patches', in place of
+  their ≡, `#o`), with their creator's logo at its top, and what
   cave and kelp have (`goals/scene.js`): the fly-through and its controls in the lower right, the mouse as there (drag to
   look, a click for mouse look, the wheel to zoom in it), the hotspots on the floorplan, and assets to add. Its commands are
   tools too (`<story>_viewpoint`, `_cinematic`, `_music`, `_sound`, and `_fly_to`, `_flight`, `_add_asset`...).

@@ -33,6 +33,16 @@ const MENU_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 // point 10 m ahead), and U, the view and projection and the eye, which the render patch fills. Its guided tour (T, and C here)
 // stands in for a scene's cinematic mode (T, which nav.js and scene.js press for it: ownTour).
 const READY = `const TAN0 = Math.tan(1.1 / 2);
+  // a press off the menu closes it (not its own toggles, the icon and the toolbar's ☰); one on the scene does only that, and
+  // isn't a click to fly or look (these go ahead of scene.js's, which it adds in ready)
+  let offMenu = false;
+  addEventListener('pointerdown', (e) => {
+    offMenu = false;
+    if (!S.menu || !S.started || e.target.closest?.('#menu, #economy-menu, #tbM')) return;
+    hideMenu(); syncBody();
+    if (e.target === cv) { offMenu = true; e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+  for (const type of ['pointerup', 'click']) addEventListener(type, (e) => { if (offMenu) { e.stopImmediatePropagation(); if (type === 'click') offMenu = false; } }, true);
   window.SceneHook.ready({ F: cam, X: 'x', Y: 'y', Z: 'z', YAW: 'yaw', PITCH: 'pitch', V: [],
     poses: POSES.map((p) => [p.x, p.y, p.z, p.x + sin(p.yaw) * cos(p.pitch) * 10, p.y + sin(p.pitch) * 10, p.z - cos(p.yaw) * cos(p.pitch) * 10]),
     look: (a, b, c, d, e, f) => { const dx = d - a, dy = e - b, dz = f - c; cam.x = a; cam.y = b; cam.z = c; cam.yaw = atan2(dx, -dz); cam.pitch = atan2(dy, hypot(dx, dz)); S.tour = -1; },
