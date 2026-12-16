@@ -11,8 +11,9 @@
      step(dt)      called each frame instead of its own walking or flying: true while the fly-through has the camera
      draw(pass)    called at the end of its main render pass
      ready(h)      once it runs: h is { F, X, Y, Z, YAW, PITCH, V, poses, look, canvas, U, device, format, depth, samples(),
-                   zoom(k), tan0 (its field of view's half, as a tangent, at zoom 1), menu(), cine(), bounds: { r, y0, y1 }, walk?, sound? } (goals/patch.js). sound is { muted(), mute() }:
-                   whether all its sound is off, and its M key, which turns it on or off
+                   zoom(k), tan0 (its field of view's half, as a tangent, at zoom 1), menu(), cine(), bounds: { r, y0, y1 }, walk?, sound?, music? } (goals/patch.js). sound is { muted(), mute() }:
+                   whether all its sound is off, and its M key, which turns it on or off. music is { on(), toggle() }:
+                   whether its music plays (within its sound), and its N key, in the scenes with music apart from the rest
    Nothing is allocated per frame. */
 import { flyThru } from "@goals/world/flythru.js";
 import { parseCsv, hotspotsFrom } from "@goals/world/csv.js";
@@ -124,6 +125,8 @@ export function sceneWorld({ here, ep, layer, base, files, say, press, ready }) 
         name: "sound", get on() { return !h.sound.muted(); },
         play(on) { if (on === !h.sound.muted()) return; try { h.sound.mute(); } catch { /* before its sound has started */ } if (on) for (const o of loud.outs) o.context.resume(); },
         get level() { return loud.level; }, set level(l) { loud.level = l; for (const o of loud.outs) o.gain.setTargetAtTime(l, o.context.currentTime, .05); },
+        // its music apart from its other sounds (N), for the scene_music tool (flythru.js)
+        music: h.music && { get on() { return !!h.music.on(); }, play(on) { if (on !== !!h.music.on()) h.music.toggle(); } },
       },
     });
     hook.step = (dt) => { if (posing) { h.zoom(posing.zoom); return true; } flight.step(dt); h.zoom(flight.zoom); return flight.on; };

@@ -258,8 +258,8 @@ if (scene) {
       inputSchema: { type: "object", properties: { on: { type: "boolean" } }, required: ["on"] },
       execute: ({ on }) => { if (touring) tour(false); flight.stop(); resume(); if (has("cine") !== !!on) press(TOUR_KEY); return on ? "Cinematic mode" : "Cinematic mode off"; },
     }, "Cinematic mode");
-    panels.tool({ name: here + "_music", description: `Turn ${ep.title}'s music on or off (N).`, inputSchema: { type: "object", properties: {} }, execute: () => { press("KeyN"); return "Music switched"; } }, "Music on or off");
-    panels.tool({ name: here + "_sound", description: `Turn all of ${ep.title}'s sound on or off (M).`, inputSchema: { type: "object", properties: {} }, execute: () => { press("KeyM"); return "Sound switched"; } }, "All sound on or off");
+    // Its sound and music, on or off as asked: scene_sound and scene_music, the same in every scene (flythru.js), shown here too
+    for (const t of window.sceneSound?.tools || []) panels.tool(t, t.name === "scene_music" ? "Music on or off" : "All sound on or off");
     Object.assign(window.GoalsEpisodes, { view: (n) => view(Number(n) - 1), field: w.field, floorplan: w.floorplan, camera: w.camera, flight });
     if (has("cine")) layer.classList.add("gn-cine");
     if (touring) fly(true); // a tour that began in the scene's cinematic mode goes on in the fly-through
