@@ -15,6 +15,8 @@
 //    goals/<story>/patches.js are applied, and they're minified again
 //  * as in build-worlds.mjs, every top-level inline <script> is loaded from a blob URL at runtime (Buzz's CSP), and each
 //    scene's "Wooden Arrow Ring" iframe gets three.js bundled instead of from a CDN
+//  * a page that loads the Scene Builder's shared navigation (/project/goals/world/scene-nav.js) gets that file inlined in
+//    place of its <script src>
 //  * goals/nav.js runs first in each page: the Episodes tab, travel between them, a tour, keys and tools, and for the three
 //    scenes the panel (world/panels.js) and no intro screen
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
@@ -164,6 +166,8 @@ const sceneCss = style(sharedCss);
 // share before its </head>, and minified again. A readable copy is written to unminified/<story>.html. Its notice (an MIT
 // License, for mit) stays at the top of its markup.
 const minify = async (code) => (await transform(code, { loader: 'js', minify: true, target: 'es2022', legalComments: 'none' })).code.trim();
+// The Scene Builder's shared navigation (world/scene-nav.js), for the pages that load it
+const SCENE_NAV = (await minify(read(GOALS, 'world/scene-nav.js'))).replace(/<\/script/gi, '<\\/script');
 const JOIN = {
   // src/*.wgsl (comments and spaces taken out) as WGSL, then src/*.js
   wgsl: (srcDir) => {
@@ -201,7 +205,13 @@ for (const id of ORDER.filter((id) => EP[id].page)) {
   if (head < 0) throw new Error(`${id}: </head> not found in ${page}/scene.html`);
   before = before.slice(0, head) + sceneCss + before.slice(head);
   const code = (await minify(ship(js))).replace(/<\/script/gi, '<\\/script');
-  worlds[id] = { chunks: [before, html.slice(c + 9)], scripts: [code] };
+  // A scene from the Scene Builder loads the shared navigation, world/scene-nav.js, by a <script src> before its own: here
+  // that tag is taken out and the file inlined as a script of its own, just before the scene's (after nav.js, as the other
+  // scripts the page is given are: the plugin's page fetches nothing from the site)
+  const navTag = /<script src="\/project\/goals\/world\/scene-nav\.js"><\/script>/, navs = count(before, navTag);
+  if (navs > 1) throw new Error(`${id}: ${page}/scene.html loads world/scene-nav.js ${navs} times`);
+  if (navs) worlds[id] = { chunks: [before.replace(navTag, ''), '', html.slice(c + 9)], scripts: [SCENE_NAV, code] };
+  else worlds[id] = { chunks: [before, html.slice(c + 9)], scripts: [code] };
   console.log(`${id}: ${page}/scene.html, ${patches.length} patch(es), ${(code.length / 1024).toFixed(0)} kB js, readable copy in unminified/${id}.html`);
 }
 
