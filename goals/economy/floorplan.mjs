@@ -31,7 +31,7 @@ const { svg, stats } = drawPlan(data, {
   project, view: VIEW, unit: 1, made: 'goals/economy/floorplan.mjs in worlds-plugin',
   title: 'City Holiday Celebrations floorplan: Tech Square and Midtown Atlanta',
   label: 'Map of Tech Square and Midtown Atlanta, a kilometer around Studio Square: buildings, streets and their names',
-  campus: true, rx: 0, text: 24, bar: 200, mark: 10, districtSize: 30, blocks: /^(motorway|trunk|primary|secondary)/,
+  campus: true, rx: 0, credit: false, text: 24, bar: 200, mark: 10, districtSize: 30, blocks: /^(motorway|trunk|primary|secondary)/,
   tol: 3, sidewalks: false, minPath: 25, lanes: false, // small enough for the bundles that carry every world's map
   districts: [['GEORGIA TECH', -560, -330], ['MIDTOWN', 560, -230], ['HOME PARK', -560, -820], ['ATLANTIC STATION', -400, -930]],
   mask: { x: 0, z: 0, r: 150, opacity: .3 },
