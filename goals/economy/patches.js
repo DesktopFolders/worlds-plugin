@@ -87,7 +87,7 @@ export default [
     '<b>Mouse</b><span>Drag to look, or click for mouse look. While flying, click where to go</span><b>Double-click</b><span>Stop all motion and sound, and again to go on</span>',
     'the mouse as in every scene (goals/scene.js), and a double-click stops all motion (world/controls.js)', 'html'),
   patch('<b>T</b><span>Guided tour</span>',
-    '<b>T</b><span>Guided tour: click or drag to take over, flying. Hold Shift for faster</span><b>F</b><span>Fly-through</span><b>[ ]</b><span>Other episodes</span><b>P · G</b><span>Episodes · goals</span><b>Shift T</b><span>Tour all episodes</span>',
+    '<b>T</b><span>Guided tour: click or drag to take over, flying. Hold Shift for faster</span><b>F</b><span>Fly-through</span><b>[ ]</b><span>Other episodes</span><b>P · G</b><span>Episodes · goals</span><b>O</b><span>Overview: Map/Plans</span><b>Shift T</b><span>Tour all episodes</span>',
     "the tour hands the camera to the fly-through (goals/scene.js), and the episodes' keys", 'html'),
 
   // ---- its renderer (10-gpu.js): what's added is drawn in its main pass, with its view and projection and the eye

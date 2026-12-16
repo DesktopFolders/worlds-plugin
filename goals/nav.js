@@ -75,7 +75,7 @@ const make = (tag, cls, html) => { const n = document.createElement(tag); if (cl
 // The card that names the goal while the episode loads, and for a moment after
 const card = make("div", "gn-card gn-arrive", `<div class="gn-box"><div class="gn-icon" aria-hidden="true">${icon(here)}</div><p class="gn-goal">${esc(goalLine(ep))}</p><h2>${esc(ep.title)}</h2>`
   + `<p class="gn-from">Episode ${order.indexOf(here) + 1} of ${order.length}${episodes[boot.from] ? `, from ${esc(episodes[boot.from].title)}` : ""}</p>`
-  + `<p class="gn-keys"><b>[</b> <b>]</b> other episodes · <b>P</b> episodes · <b>G</b> goals · <b>T</b> tour · <b>Shift T</b> all episodes</p></div>`);
+  + `<p class="gn-keys"><b>[</b> <b>]</b> other episodes · <b>P</b> episodes · <b>G</b> goals · <b>O</b> map/plans · <b>T</b> tour · <b>Shift T</b> all episodes</p></div>`);
 card.setAttribute("role", "status");
 layer.append(card);
 requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove("gn-arrive"))); // from the last episode's color
@@ -205,7 +205,7 @@ function arrive() {
   if (boot.tour) setTimeout(() => tour(true), 1200);
 }
 
-// ---- Keys: [ and ] other episodes, P episodes, G goals, T the episode's own tour (a scene's cinematic mode, kelp's
+// ---- Keys (O, the map, is world/panels.js's): [ and ] other episodes, P episodes, G goals, T the episode's own tour (a scene's cinematic mode, kelp's
 // fly-through; the scene's own key where it has one: economy, biodiversity, cave), and Shift T the tour of all episodes,
 // which the scene doesn't see. Ahead of the scene's own keys.
 const typing = (t) => t?.closest?.("input, select, textarea, [contenteditable]");
