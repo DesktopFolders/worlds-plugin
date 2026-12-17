@@ -254,7 +254,11 @@ for (const id of ORDER.filter((id) => EP[id].file)) {
   chunks[0] = chunks[0].slice(0, head) + sceneCss + chunks[0].slice(head);
   const keyList = /(<div id=k>[^]*?)(<\/p>\s*<\/div>)/;
   once(chunks[0], keyList, id + ' key list');
-  chunks[0] = chunks[0].replace(keyList, `$1<i><b>←</b><b>↑</b><b>↓</b><b>→</b></i>As W A S D <i><b>Double-click</b></i>Stop all motion and sound <i><b>Shift</b></i>Faster tour and fly-through ${EP[id].flyKey ? '<i><b>F</b></i>Fly-through ' : ''}<i><b>[</b><b>]</b></i>Other episodes <i><b>P</b></i>Episodes <i><b>G</b></i>Goals <i><b>Shift</b><b>T</b></i>Tour all episodes $2`);
+  // The arrow keys move where W A S D did, and W A S D turn and tilt, or swapped with Z (world/controls.js keyMode)
+  const wasd = /<i><b>W<\/b><b>A<\/b><b>S<\/b><b>D<\/b><\/i>/;
+  once(chunks[0], wasd, id + ' W A S D key');
+  chunks[0] = chunks[0].replace(wasd, '<i><b>←</b><b>↑</b><b>↓</b><b>→</b></i>');
+  chunks[0] = chunks[0].replace(keyList, `$1<i><b>A</b><b>D</b><b>W</b><b>S</b></i>Turn and tilt <i><b>Z</b></i>Swap the arrows and W A S D (hold: only while held) <i><b>Double-click</b></i>Stop all motion and sound <i><b>Shift</b></i>Faster tour and fly-through ${EP[id].flyKey ? '<i><b>F</b></i>Fly-through ' : ''}<i><b>[</b><b>]</b></i>Other episodes <i><b>P</b></i>Episodes <i><b>G</b></i>Goals <i><b>Shift</b><b>T</b></i>Tour all episodes $2`);
   // its cinematic mode is T, as every scene's tour is (nav.js presses its own C for it, which still works)
   once(chunks[0], /<i><b>C<\/b><\/i>Cinematic mode/, id + ' cinematic key');
   chunks[0] = chunks[0].replace('<i><b>C</b></i>Cinematic mode', '<i><b>T</b></i>Cinematic tour');

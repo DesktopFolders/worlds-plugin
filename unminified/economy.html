@@ -38,9 +38,10 @@ body:not(.ready) #menu .row,body:not(.ready) #menu .keys{opacity:.4;pointer-even
   <p>Tech Square on 5th Street, Midtown Atlanta, on a snowy winter night: A Christmas Carol as a festival of lights, kept by animal bots.</p>
   <div class="row"><button id="start" class="main">Start</button><button id="tourB">Tour (T)</button><button id="blizB">Blizzard (B)</button><button id="soundB">Sound: on</button><button id="statsB">Stats: off</button></div>
   <div class="row"><button data-pose="1">1 Across 5th</button><button data-pose="2">2 Afterglow</button><button data-pose="3">3 Great tree</button><button data-pose="4">4 Lobby</button><button data-pose="5">5 Christmas Present</button><button data-pose="6">6 Three Spirits</button><button data-pose="7">7 Aerial</button></div>
-  <div class="keys"><b>W A S D</b><span>Move (Shift for fast), Q / E down and up</span><b>Mouse</b><span>Look (click the view to capture the pointer)</span><b>1 to 7</b><span>Viewpoints</span><b>T</b><span>Guided tour</span><b>B</b><span>Blizzard: the tour again while two feet of snow fall</span><b>M · H · Esc</b><span>Mute · stats · this menu</span><b>Touch</b><span>One finger looks, two fingers move</span></div>
+  <div class="keys"><b>Arrows</b><span>Move (Shift for fast), Q / E down and up.<br>In menus, Left and Right arrows step through.</span><b>A-D W-S</b><span>Turn left and right · tilt up and down</span><b>Z</b><span>Swap arrows with A-D W-S keys.<br>Hold Z to swap only while it's held</span><b>Mouse</b><span>Look (click the view to capture the pointer)</span><b>1 to 7</b><span>Viewpoints</span><b>T</b><span>Guided tour</span><b>B</b><span>Blizzard: the tour again while two feet of snow fall</span><b>M · H · Esc</b><span>Mute · stats · this menu</span><b>Touch</b><span>One finger looks, two fingers move</span></div>
 </div>
 <div id="tb"><button data-pose="1">1</button><button data-pose="2">2</button><button data-pose="3">3</button><button data-pose="4">4</button><button data-pose="5">5</button><button data-pose="6">6</button><button data-pose="7">7</button><button id="tbT">T</button><button id="tbB" title="Blizzard">❄</button><button id="tbM">☰</button></div>
+<script src="/project/goals/world/scene-nav.js"></script>
 <script>
 (()=>{// ---- 10-gpu.js ----
 // WebGPU renderer for City Holiday Celebrations.
@@ -1697,7 +1698,7 @@ function blizStep(dt) {
   const b = S.bliz; if (b.on) { if (S.tour < 0) b.on = false; else ENV.snowD = SNOW_D * smooth(.5, TOUR_LEN - 2, S.tour); }
   const g = b.on ? 1 : 0; if (b.k !== g) { b.k = clamp(b.k + (g - b.k) * min(1, dt * (b.on ? .9 : .4)), 0, 1); if (abs(b.k - g) < .002) b.k = g; setBliz(b.k); }
 }
-const setPose = i => { const p = POSES[i]; cam.x = p.x; cam.y = p.y; cam.z = p.z; cam.yaw = p.yaw; cam.pitch = p.pitch; cam.fov = p.fov; };
+const setPose = i => { const p = POSES[i]; zoomFov = 0; cam.x = p.x; cam.y = p.y; cam.z = p.z; cam.yaw = p.yaw; cam.pitch = p.pitch; cam.fov = p.fov; };
 // ---- state ----
 const S = { t: 0, tour: -1, menu: true, started: false, stats: false, keys: new Set(), frozen: false, last: 0, fps: 0, ms: 0, frames: 0, acc: 0, bench: null, bliz: { on: false, k: 0 }, from: { on: false, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, fov: 1.1, u0: 0, tb: 4 } };
 let GPU, LB0, LK, LM, DS, DSP, NI = 0;
@@ -1737,19 +1738,23 @@ function renderFrame(t) {
   FR.db = DS.f[0]; FR.dn = DS.n; FR.ds = DSP.f; FR.dsn = DSP.n; FR.dl = DYN.lights; FR.dln = DYN.ln; FR.lights = LM;
   GPU.render(cam, ENV, t, FR);
 }
-const fwd = { x: 0, z: 0 };
+// The fallback's movement, without scene-nav.js (see wireInput): the arrow keys, Q and E, and W A S D to turn and tilt
 function move(dt) {
-  const k = S.keys, sp = (k.has('ShiftLeft') || k.has('ShiftRight') ? 14 : 4) * dt;
-  let f = (k.has('KeyW') ? 1 : 0) - (k.has('KeyS') ? 1 : 0), s = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0), u = (k.has('KeyE') ? 1 : 0) - (k.has('KeyQ') ? 1 : 0);
+  if (S.menu) return;
+  const k = S.keys, fast = k.has('ShiftLeft') || k.has('ShiftRight'), sp = (fast ? 14 : 4) * dt;
+  let f = (k.has('ArrowUp') ? 1 : 0) - (k.has('ArrowDown') ? 1 : 0), s = (k.has('ArrowRight') ? 1 : 0) - (k.has('ArrowLeft') ? 1 : 0), u = (k.has('KeyE') ? 1 : 0) - (k.has('KeyQ') ? 1 : 0);
+  const yaw = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0), tilt = (k.has('KeyW') ? 1 : 0) - (k.has('KeyS') ? 1 : 0);
   f += TOUCH.f; s += TOUCH.s;
-  if (f || s || u) { if (S.tour >= 0) S.tour = -1; const cy = cos(cam.yaw), sy = sin(cam.yaw); cam.x += (sy * f + cy * s) * sp; cam.z += (-cy * f + sy * s) * sp; cam.y = clamp(cam.y + u * sp, .5, 220); }
+  if (yaw || tilt) { const t = dt * (fast ? 2 : 1); cam.yaw += yaw * t; cam.pitch = clamp(cam.pitch + tilt * .7 * t, -1.45, 1.45); if (S.tour >= 0) S.tour = -1; }
+  if (f || s || u) { if (S.tour >= 0) S.tour = -1; const cy = cos(cam.yaw), sy = sin(cam.yaw); cam.x += (sy * f + cy * s) * sp; cam.z += (-cy * f + sy * s) * sp; cam.y += u * sp; limit(cam); }
 }
+const limit = c => { c.y = clamp(c.y, .5, 220); };
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = S.last ? min(.1, (now - S.last) / 1000) : 1 / 60; S.last = now;
   if (S.frozen) return;
   S.t += dt;
-  if (S.tour >= 0) { S.tour += dt; if (S.tour >= TOUR_LEN) { S.tour = -1; } else tourStep(S.tour); } else move(dt);
+  if (S.tour >= 0) { S.tour += dt; if (S.tour >= TOUR_LEN) { S.tour = -1; } else tourStep(S.tour); } else if (NAV) NAV.step(dt); else move(dt);
   feature(S.tour, dt);
   blizStep(dt);
   if (S.menu && !S.started) { cam.yaw = POSES[0].yaw + sin(S.t * .05) * .08; }
@@ -1764,16 +1769,41 @@ function stats(cpu) {
   $('hud').textContent = `${S.fps.toFixed(0)} fps · frame ${S.ms.toFixed(2)} ms · CPU ${cpu.toFixed(2)} ms · GPU ${GPU.ts ? GPU.gpuMs.toFixed(2) + ' ms' : 'n/a'}\n${GPU.W}×${GPU.H} · ${GPU.draws} draws · ${NI + DS.n[0] + DS.n[1] + DS.n[2]} instances · ${LK.length} lights · heap ${mem}`;
 }
 // ---- input ----
+// The navigation is the shared project/goals/world/scene-nav.js (window.SceneNav) when the page could load it: the arrow keys
+// to move, Q and E, Shift, W A S D to turn and tilt, Z to swap the arrows and W A S D (held, only while it's held), Left and
+// Right through the menu's buttons while it shows, a click for mouse look and another to leave it, dragging, the wheel to
+// zoom in mouse look, a double-click to stop all motion, and touch. Without it (the page opened from a file), the fallback
+// below has the same keys without Z, the mouse and touch.
 const TOUCH = { f: 0, s: 0, pts: new Map() };
+let NAV = null, zoomFov = 0;
+const KEYS = {
+  Escape: () => { if (!document.pointerLockElement) { if (S.menu && S.started) hideMenu(); else showMenu(); } },
+  KeyT: () => toggleTour(), KeyB: () => startBlizzard(), KeyM: () => setSound(!AU.on), KeyH: () => setStats(!S.stats),
+};
+for (let i = 1; i <= POSES.length; i++) KEYS['Digit' + i] = () => { setPose(i - 1); S.tour = -1; if (S.menu) hideMenu(); };
 function wireInput(cv) {
+  if (window.SceneNav) {
+    // A click that ends mouse look doesn't open the menu; Esc (which the browser keeps) does
+    cv.addEventListener('click', () => { if (document.pointerLockElement === cv) S.menuNoShow = true; }, true);
+    NAV = SceneNav.start({ canvas: cv, cam, speed: 4, fast: 3.5, limit, paused: () => S.menu, keys: KEYS,
+      moved: () => { if (S.tour >= 0) S.tour = -1; },
+      zoom: k => { if (!zoomFov) zoomFov = cam.fov; cam.fov = 2 * Math.atan(Math.tan(zoomFov / 2) / k); if (k === 1) zoomFov = 0; },
+      unlocked: () => { if (S.started && !S.frozen && !S.menuNoShow) showMenu(); S.menuNoShow = false; } });
+  }
+  else wireFallback(cv);
+  document.querySelectorAll('[data-pose]').forEach(b => b.addEventListener('click', () => { setPose(+b.dataset.pose - 1); S.tour = -1; hideMenu(); }));
+  $('start').addEventListener('click', () => { hideMenu(); if (matchMedia('(pointer: fine)').matches) lockPointer(cv); });
+  $('tourB').addEventListener('click', () => { S.bliz.on = false; startTour(TOUR_T0); }); $('blizB').addEventListener('click', startBlizzard);
+  $('soundB').addEventListener('click', () => setSound(!AU.on));
+  $('statsB').addEventListener('click', () => setStats(!S.stats));
+  $('tbT').addEventListener('click', toggleTour); $('tbB').addEventListener('click', startBlizzard); $('tbM').addEventListener('click', showMenu);
+}
+function wireFallback(cv) {
   addEventListener('keydown', e => {
-    if (e.code === 'Escape') { if (!document.pointerLockElement) { if (S.menu && S.started) hideMenu(); else showMenu(); } return; }
-    if (e.repeat) return; S.keys.add(e.code);
-    if (/^Digit[1-7]$/.test(e.code)) { setPose(+e.code[5] - 1); S.tour = -1; if (S.menu) hideMenu(); }
-    else if (e.code === 'KeyT') toggleTour();
-    else if (e.code === 'KeyB') startBlizzard();
-    else if (e.code === 'KeyM') setSound(!AU.on);
-    else if (e.code === 'KeyH') setStats(!S.stats);
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^Arrow/.test(e.code)) e.preventDefault();
+    if (KEYS[e.code]) { if (!e.repeat) KEYS[e.code](e); return; }
+    if (!e.repeat) S.keys.add(e.code);
   });
   addEventListener('keyup', e => S.keys.delete(e.code));
   addEventListener('blur', () => S.keys.clear());
@@ -1791,12 +1821,6 @@ function wireInput(cv) {
   }, { passive: false });
   const end = e => { for (const t of e.changedTouches) TOUCH.pts.delete(t.identifier); if (TOUCH.pts.size < 2) { TOUCH.f = 0; TOUCH.s = 0; } };
   cv.addEventListener('touchend', end); cv.addEventListener('touchcancel', end);
-  document.querySelectorAll('[data-pose]').forEach(b => b.addEventListener('click', () => { setPose(+b.dataset.pose - 1); S.tour = -1; hideMenu(); }));
-  $('start').addEventListener('click', () => { hideMenu(); if (matchMedia('(pointer: fine)').matches) lockPointer(cv); });
-  $('tourB').addEventListener('click', () => { S.bliz.on = false; startTour(TOUR_T0); }); $('blizB').addEventListener('click', startBlizzard);
-  $('soundB').addEventListener('click', () => setSound(!AU.on));
-  $('statsB').addEventListener('click', () => setStats(!S.stats));
-  $('tbT').addEventListener('click', toggleTour); $('tbB').addEventListener('click', startBlizzard); $('tbM').addEventListener('click', showMenu);
 }
 function lockPointer(cv) { try { const p = cv.requestPointerLock && cv.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* drag to look instead */ } }
 function look(dx, dy) { cam.yaw += dx * .0022; cam.pitch = clamp(cam.pitch - dy * .0022, -1.45, 1.45); if (S.tour >= 0) S.tour = -1; }

@@ -21,7 +21,7 @@ import { worldPanels } from "@goals/world/panels.js";
 import { worldAssets, worldTools } from "@goals/world/assets.js";
 import { addedShapes, shapeLayer, shapeTool, portraitOf } from "@goals/world/added.js";
 import { meshOf, DRAWINGS } from "./scene-assets.js";
-import { stillClock, fast, FAST } from "@goals/world/controls.js";
+import { stillClock, fast, FAST, turnWith } from "@goals/world/controls.js";
 
 const { sin, cos, abs, min, max, hypot, random, atan2, sqrt, floor, ceil } = Math;
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -152,6 +152,14 @@ export function sceneWorld({ here, ep, layer, base, files, say, press, ready }) 
     worldTools({ world: here, what: ep.title, tool: panels.tool, flight, hotspots, assets, panels });
     shapeTool({ world: here, what: ep.title, tool: panels.tool, assets, added, panels, render: added && portrait, say });
     mouse();
+    // The keys that turn (W A S D by default, or the arrows swapped: world/controls.js keyMode) turn and tilt the camera in
+    // place. Like dragging, that takes the camera from the fly-through and the tour, where it is
+    turnWith((yaw, pitch) => {
+      if (h.menu()) return;
+      if (flight.on) flight.stop();
+      endTour();
+      cam.yaw += yaw; cam.pitch = clamp(cam.pitch + pitch, -1.5, 1.5); flight.hold();
+    });
     ready({ flight, panels, hotspots, field, floorplan, pose, camera: () => [cam.x, cam.y, cam.z, cam.yaw, cam.pitch] });
   }
 
