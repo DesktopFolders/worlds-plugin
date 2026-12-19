@@ -54,7 +54,7 @@ const SOURCES = {
   // assets and floorplan are in dir (from here), as a scene's are in goals/<story>/. Its place, title and goal's number are in
   // world/episodes.js, as every episode's are (its goal has no story in world.csv). ownTour: T is its own guided tour. Heritage Grove's patches are buzz/worldseasons/grove's, which WorldSeasons Spring uses.
   biodiversity: { page: 'world/biodiversity', src: 'world/biodiversity', join: 'wgsl', mit: true, dir: '../cloudroot/buzz/worldseasons/grove', ownTour: true, flyKey: true, plan: [1, 6], light: { dir: [-.8, .45, .36], sun: [1.15, 1, .85], sky: [.32, .36, .42], fog: [.55, .58, .62, .004] } },
-  economy: { page: 'world/economy', src: '../builder/atlanta-city-holiday-celebrations-scene', join: 'js', dir: 'goals/economy', ownTour: true, flyKey: true, plan: [1.5, 8], light: { dir: [.42, .5, -.76], sun: [.4, .42, .62], sky: [.2, .22, .36], fog: [.03, .03, .06, .004] } },
+  economy: { page: 'world/economy', src: '../../scenes/location/studiosquare', join: 'js', dir: 'goals/economy', ownTour: true, flyKey: true, plan: [1.5, 8], light: { dir: [.42, .5, -.76], sun: [.4, .42, .62], sky: [.2, .22, .36], fog: [.03, .03, .06, .004] } },
 };
 if (!existsSync(GOALS)) throw new Error('Not found: ' + GOALS);
 const read = (...p) => readFileSync(path.join(...p), 'utf8');

@@ -69,7 +69,7 @@ notice is put at the top of kelp's script, and the build stops if it's missing. 
 
 A page is a finished scene of the site's: one self-contained file, `scene.html` in its goal's folder (`page`), built by its own
 `tools/build.mjs` from a `src/` folder (`src`, from the Project Goals folder: Heritage Grove's is its own folder, City Holiday
-Celebrations' is `../cloudroot/project/builder/atlanta-city-holiday-celebrations-scene/`, the builder's build). Its folder's
+Celebrations' is `../cloudroot/scenes/location/studiosquare/`, the builder's build, in the scenes repo). Its folder's
 `index.html` shows it with the controls, from `<story>.js` (On the site, below). Like every episode, it's in `episodes.js`, which gives
 its place, `title` and `goal`'s number (its goal has no story in `world.csv`).
 
@@ -103,6 +103,9 @@ from `unminified/<story>.html` (start from economy's), with `hotspots.csv` and `
    a call each frame (where the fly-through takes the camera) and at the end of its main pass (where added things are
    drawn), its field of view (for zoom), its sound's mute and M key (`sound`, for the fly-through's sound button, whose level
    is a gain scene.js puts in front of its AudioContext's destination), and leaving mouse look without its pause menu.
+   A scene that gets a new GPU device after losing its own (a driver reset, the browser's GPU process restarting), as the
+   builder's scenes do, hands it on with `SceneHook.gpu({ device })`, and scene.js makes what it draws again with it. The seven
+   episodes don't recover by themselves yet: one that loses its device needs a reload.
 4. The ring page is bundled (as in build-worlds), and the scripts are minified again.
 
 Beside each scene's patches, in `goals/<story>/`: `hotspots.csv` (a row with a `view` is one of its viewpoints, keys 1–0),

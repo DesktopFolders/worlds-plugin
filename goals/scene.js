@@ -14,6 +14,10 @@
                    zoom(k), tan0 (its field of view's half, as a tangent, at zoom 1), menu(), cine(), bounds: { r, y0, y1 }, walk?, sound?, music? } (goals/patch.js). sound is { muted(), mute() }:
                    whether all its sound is off, and its M key, which turns it on or off. music is { on(), toggle() }:
                    whether its music plays (within its sound), and its N key, in the scenes with music apart from the rest
+   and it can call, once ready:
+     gpu(g)        when it had to get a new GPU device, since a device can be lost at any time (a driver reset, the browser's GPU
+                   process restarting): g is { device }, and format, depth or samples() if they changed. What's drawn here
+                   is made again with it. Until then the scene shouldn't call draw with a pass of the new device's
    Nothing is allocated per frame. */
 import { flyThru } from "@goals/world/flythru.js";
 import { parseCsv, hotspotsFrom } from "@goals/world/csv.js";
@@ -31,7 +35,7 @@ export function sceneWorld({ here, ep, layer, base, files, say, press, ready }) 
   const TOUR_KEY = ep.ownTour ? "KeyT" : "KeyC"; // its own tour's key (its cinematic mode's C in canopy, meridian and mars)
   const clock = stillClock(); // the page's clock, which a double-click holds, and Shift speeds up during a tour
   let h = null, flight = null, B = null, assetsNow = null, flat = null, posing = null, grab = null;
-  const hook = window.SceneHook = { sdp: null, step: () => false, draw: () => {}, ready: (insides) => { h = insides; B = h.bounds; begin().catch((e) => console.error("Goals scene", e)); } };
+  const hook = window.SceneHook = { sdp: null, step: () => false, draw: () => {}, ready: (insides) => { h = insides; B = h.bounds; begin().catch((e) => console.error("Goals scene", e)); }, gpu: (g) => renew(g) };
 
   // ---- Its sound's level, for the fly-through's sound button: everything the scene plays goes to its AudioContext's
   // destination, which here is a gain in front of the real one. The scene makes its contexts once it starts, after this.
@@ -142,8 +146,8 @@ export function sceneWorld({ here, ep, layer, base, files, say, press, ready }) 
     // ---- What can be added
     const kinds = {}, solidOf = (a) => (a.kind.keep === "open" ? null : { at: a.at, r: 2 * a.kind.scale });
     const trees = "/project/goals/world/trees.csv", added = await addedShapes({ world: here, url: files[trees] ? base + trees : null, bed: "ground" }).catch((e) => { console.warn(here, e.message); return null; });
-    flat = added && shapeLayer({ gpu: { device: h.device, format: h.format, depth: h.depth, samples: h.samples }, field, ground });
-    const assets = files[`/goals/${here}/assets.csv`] ? await worldAssets({ world: here, url: url + "assets.csv", flight, spot: (k, at, skip) => spotFor(k, at, skip), drawing: (id) => DRAWINGS[id] || added?.drawing(id) || "", changed: (list) => { show(list, kinds); flat?.show(list); }, solid: solidOf, more: added?.kinds }).catch((e) => { console.warn(here, e.message); return null; }) : null;
+    if (added) { layerOf = () => shapeLayer({ gpu: { device: h.device, format: h.format, depth: h.depth, samples: h.samples }, field, ground }); flat = layerOf(); }
+    const assets = files[`/goals/${here}/assets.csv`] ? await worldAssets({ world: here, url: url + "assets.csv", flight, spot: (k, at, skip) => spotFor(k, at, skip), drawing: (id) => DRAWINGS[id] || added?.drawing(id) || "", changed: (list) => { shown = [list, kinds]; show(list, kinds); flat?.show(list); }, solid: solidOf, more: added?.kinds }).catch((e) => { console.warn(here, e.message); return null; }) : null;
     assetsNow = assets;
     for (const k of assets?.kinds || []) kinds[k.id] = meshOf(k.id);
     assets?.begin();
@@ -221,6 +225,14 @@ export function sceneWorld({ here, ep, layer, base, files, say, press, ready }) 
 
   // ---- Drawing them, in the scene's own pass: its view and projection (U[0..15], reverse depth), its formats and samples
   let pipe = null, group = null, vb = null, uBuf = null, count = 0, samples = 0, mesh = new Float32Array(0);
+  let layerOf = null, shown = null; // makes flat, and what's shown: the list of what was added, and its kinds' meshes
+  /** The scene has a new GPU device: everything made with the last one went with it, so it's made again, with what was added */
+  function renew(g) {
+    if (!h) return;
+    for (const k of ["device", "format", "depth", "samples"]) if (g[k]) h[k] = g[k];
+    pipe = group = vb = uBuf = null; flat = layerOf && layerOf();
+    if (shown) { show(...shown); flat?.show(shown[0]); }
+  }
   // ep.light: { dir, sun, sky, fog: [r, g, b, density] }, from SOURCES in build-goals.mjs
   const U = new Float32Array(36), light = ep.light || {}, dir = light.dir || [.4, .8, .3], dl = hypot(...dir);
   const LIGHT = Float32Array.of(dir[0] / dl, dir[1] / dl, dir[2] / dl, 0, ...(light.sun || [1, .95, .85]), 0, ...(light.sky || [.35, .4, .45]), 0, ...(light.fog || [.3, .35, .4, .004]));
